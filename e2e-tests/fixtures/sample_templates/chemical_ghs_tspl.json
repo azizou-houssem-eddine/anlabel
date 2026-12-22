@@ -1,0 +1,43 @@
+{
+  "version": "2.0.0",
+  "name": "Chemical Drum GHS Hazard Label",
+  "media": {
+    "type": "continuous_roll",
+    "width_mm": 150.0,
+    "height_mm": 100.0,
+    "dpi": 300,
+    "protocol": "tspl"
+  },
+  "elements": [
+    {
+      "id": "product_title",
+      "type": "Text",
+      "x_mm": 10.0,
+      "y_mm": 8.0,
+      "font_size_pt": 20,
+      "text": "ACETONE TECHNICAL GRADE 99.5%"
+    },
+    {
+      "id": "hazard_statement",
+      "type": "TextBox",
+      "x_mm": 10.0,
+      "y_mm": 25.0,
+      "width_mm": 130.0,
+      "height_mm": 30.0,
+      "font_size_pt": 9,
+      "padding_mm": 0.5,
+      "text": "DANGER: Highly flammable liquid and vapor. Causes serious eye irritation. May cause drowsiness or dizziness. Keep away from heat, hot surfaces, sparks, open flames."
+    },
+    {
+      "id": "lot_barcode",
+      "type": "Barcode",
+      "symbology": "Code128",
+      "x_mm": 10.0,
+      "y_mm": 65.0,
+      "height_mm": 18.0,
+      "show_hri": true,
+      "binding": "{{lot_number}}",
+      "fallback_text": "LOT-2026-CHM-099"
+    }
+  ]
+}

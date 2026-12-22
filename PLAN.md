@@ -1,0 +1,1675 @@
+# ANLAbel Phase 1 Plan
+
+## Mutation scope adds EffectiveOutputContract (0.277)
+
+- Blocking mutate list adds `Printing/EffectiveOutputContract.cs` on top of the
+  existing label-safety set; thresholds stay `high/low/break = 90`.
+- `EffectiveOutputContract` scored `92.31%` of its tested mutants. The lone
+  survivor is the equivalent `Number` format `"R"` → empty: on .NET Core the
+  round-trip and general formats render identical text for the contract's
+  values.
+- Tests assert the exact 28-field canonical form (pinning every `|` separator,
+  the ordinal-invariant number formatting, both `1`/`0` flags and the version
+  literal), the empty text-identity defaults, locale independence and
+  DPI/printable-bounds fingerprint drift. Text/TextBox industrial contract,
+  canvas layout, and print pipeline unchanged.
+
+## Mutation scope adds TemplateExtensionContract (0.276)
+
+- Blocking mutate list adds `Models/TemplateExtensionContract.cs` on top of the
+  existing label-safety set; thresholds stay `high/low/break = 90`.
+- `TemplateExtensionContract` scored `100%` of its tested mutants. A golden
+  SHA-256 over the canonical form `a={x:"hi",y:1,};b=[true,false,null,];n=3.5;`
+  pins every separator, the ordinal key/member sort, array order preservation and
+  each explicit value-kind literal (object, array, string, true, false, null and
+  the raw-number default), while null/empty inputs assert the empty fingerprint.
+- Text/TextBox industrial contract, canvas layout, and print pipeline unchanged.
+
+## Mutation scope adds PrintContractGuard (0.275)
+
+- Blocking mutate list adds `Printing/PrintContractGuard.cs` on top of the
+  existing label-safety set; thresholds stay `high/low/break = 90`.
+- `PrintContractGuard` scored `100%` of its tested mutants with the existing
+  `PrintContractGuardTests` — the empty-expectation compatibility path, the
+  trimmed/case-insensitive hash equality, the verified-ticket evidence gate and
+  the eight-condition dispatch-snapshot (document/output non-empty, equality and
+  both verified) were already fully pinned, so no new tests were needed.
+- Text/TextBox industrial contract, canvas layout, and print pipeline unchanged.
+
+## Mutation scope adds DispatchRevalidationContract (0.274)
+
+- Blocking mutate list adds `Printing/DispatchRevalidationContract.cs` on top of
+  the existing label-safety set; thresholds stay `high/low/break = 90`.
+- `DispatchRevalidationContract` scored `92.44%` of its tested mutants. The
+  survivors are equivalent: the `else if` fingerprint catch-all is dead
+  (`changes.Count == 0` cannot hold once a named field is present), the two
+  dispatch-snapshot ticket-`&&` flips are only observable when both arguments
+  change together (a lone flip leaves the snapshot failing), the `"unknown"`
+  empty-field label is unreachable because `Block` is only called with at least
+  one change, and the `NearlyEqual` `<=`/`<` split needs a delta of exactly
+  `1e-9`.
+- Tests cover the stable-allow path, every named drift (document-hash, dpi,
+  media, imageable-area incl. origin, requested/effective ticket, queue-name,
+  ticket-evidence), missing-output short-circuit, the fingerprint catch-all
+  asserting named fields suppress the generic marker, expectation and
+  dispatch-snapshot fail-closed (including the validation-bit AND), NaN media
+  drift, distinct ascending field ordering, and the `EvaluateFingerprints`
+  document/output/ticket/expectation/snapshot/allow branches. Text/TextBox
+  industrial contract, canvas layout, and print pipeline unchanged.
+
+## Mutation scope adds GroupResizeGeometryContract (0.273)
+
+- Blocking mutate list adds `Geometry/GroupResizeGeometryContract.cs` on top of
+  the existing label-safety set; thresholds stay `high/low/break = 90`.
+- `GroupResizeGeometryContract` scored `90.41%` of its tested mutants. The
+  survivors are equivalent exact-boundary flips: `<`/`<=` and `>`/`>=` on the
+  canvas-edge, minimum-size and moves-threshold comparisons all collapse to the
+  same clamp because hitting the boundary exactly is a no-op (right==left+min,
+  edge==canvas, |delta|==1e-6).
+- Tests cover corner/opposite-edge resize and mapping, minimum-size clamping on
+  every moving edge, non-finite minimum fallback to the 0.001 floor on both axes,
+  fail-closed invalid source and non-finite deltas, `IsValid` non-finite/non-
+  positive rejection, zero-sized-source identity scale, and `ClampToCanvas`
+  fill/shift/minimum-pullback/invalid-canvas paths. Text/TextBox industrial
+  contract, canvas layout, and print pipeline unchanged.
+
+## Mutation scope adds QrObjectGeometryContract (0.272)
+
+- Blocking mutate list adds `Barcode/QrObjectGeometryContract.cs` on top of the
+  existing label-safety set; thresholds stay `high/low/break = 90`.
+- `QrObjectGeometryContract` scored `100%` of its tested mutants. The `<= 0` and
+  `>`-tolerance equality boundaries carry a `// Stryker disable ... Equality`
+  block: `WidthMm`/`HeightMm` are quantized to 2 decimals and clamped to
+  `>= 0.5`, so a zero/negative target against a `>= 0.5` frame is always
+  meaningful and no valid pair lands the delta exactly on `SizeToleranceMm`.
+- Tests cover shared static auto-size, bound auto-size waiting for a resolved row
+  while fixed size does not, max-space clamping, symmetric width/height tolerance,
+  non-square rejection, null-item fail-closed on both entry points, and non-finite
+  target always counting as a meaningful delta. Text/TextBox industrial contract,
+  canvas layout, and print pipeline unchanged.
+
+## Mutation scope adds SnapPathMatrixContract (0.271)
+
+- Blocking mutate list adds `Geometry/SnapPathMatrixContract.cs` on top of the
+  existing label-safety set; thresholds stay `high/low/break = 90`.
+- `SnapPathMatrixContract` scored `96.00%` of its tested mutants. Two equivalent
+  mutants carry `// Stryker disable once` notes: the `Choose` null guard is
+  redundant with `SnapCandidateSelector`'s own guard, and the locked-target `"R"`
+  format plus the `snapped ? ... : null` branch render null/identical text
+  because a false `snapped` always implies a null winner and lock.
+- Tests cover the exact acquire boundary holding the same winner across the zoom
+  ladder on every path, semantic priority over closer distance, release-window
+  hysteresis hold-then-release with the locked-target key fallback, Alt bypass
+  leaving hysteresis idle, opposite-zoom DIP equivalence, null-argument
+  fail-closed on `Resolve`/`Choose`/`ApplyHysteresis`/`SameWinnerAcrossZooms`
+  (including bypass paths), empty ladder, and unstable ladders from missing or
+  differing winner keys. Text/TextBox industrial contract, canvas layout, and
+  print pipeline unchanged.
+
+## Mutation scope adds ResizeGeometryContract (0.270)
+
+- Blocking mutate list adds `Geometry/ResizeGeometryContract.cs` on top of the
+  existing label-safety set; thresholds stay `high/low/break = 90`.
+- `ResizeGeometryContract` scored `91.18%` of its tested mutants. The lone
+  unreachable derivative guard (`!IsFinite(derivative) || |derivative| <= 1e-6`)
+  is marked with a `// Stryker disable once` note: for finite frames the mapped
+  world edge always tracks the dragged dimension, so the derivative is finite and
+  its magnitude is exactly 1.
+- Tests cover cardinal edge→world mapping at 0/90/180/270, opposite-edge
+  preservation on rotated Left/Right snaps, zero-rotation bottom anchor, aspect
+  and center resize modifiers, group aspect parity, and fail-closed no-op when the
+  target position or any frame field is non-finite. Text/TextBox industrial
+  contract, canvas layout, and print pipeline unchanged.
+
+## Mutation scope adds SmartSpacingContract (0.269)
+
+- Blocking mutate list adds `Geometry/SmartSpacingContract.cs` on top of the
+  existing label-safety set; thresholds stay `high/low/break = 90`.
+- `SmartSpacingContract` scored `90.24%` of its tested mutants. The 4 survivors
+  are equivalent: `ThrowIfNull` vs `Enumerable.Where`'s own null guard (both
+  throw `ArgumentNullException`), the `List` capacity `-1`/`+1` hint, the second
+  overlap tie-break `ThenBy(Trailing)` (keep-furthest already fixes the anchor)
+  and the `< -EpsilonMm` boundary no double input can hit exactly.
+- Tests cover adjacent-gap ordering, overlapping/nested run collapse, furthest
+  and equal trailing anchor retention, StableKey ordinal tie-break, zero-length
+  anchor intervals, non-finite/half-infinite/inverted interval drop, sub-epsilon
+  touch clamp, null fail-closed, `AfterTrailing` propagation and CandidateLeading
+  fail-closed on bad size or non-finite gap fields. Text/TextBox industrial
+  contract, canvas layout, and print pipeline unchanged.
+
+## Mutation scope adds OpticalAlignmentContract (0.268)
+
+- Blocking mutate list adds `Geometry/OpticalAlignmentContract.cs` on top of the
+  existing label-safety set; thresholds stay `high/low/break = 90`.
+- `OpticalAlignmentContract` scored `91.67%` of its tested mutants (44 killed,
+  3 survived). The survivors are the equivalent non-finite delta guard that
+  `HasInk` already forecloses (finite ink can never produce a non-finite
+  translation) plus an equivalent boundary compare.
+- Tests cover center/leading/trailing anchors on both axes, single-axis
+  isolation (horizontal and vertical never move the other axis), unknown
+  axis/anchor fail-closed, source and target ink-absence fail-closed, non-finite
+  ink bounds fail-closed and the strict `> MinimumExtentMm` width/height ink
+  gate. Text/TextBox industrial contract, canvas layout, and print pipeline
+  unchanged.
+
+## Mutation scope adds TransformedBoundsContract (0.267)
+
+- Blocking mutate list adds `Geometry/TransformedBoundsContract.cs` to the
+  existing label-safety set; thresholds stay `high/low/break = 90`.
+- `TransformedBoundsContract` scored `97.37%` of its tested mutants (37 killed,
+  1 survived). The lone survivor is an equivalent boundary/arithmetic mutant on
+  the extent clamp that still collapses to the authored origin.
+- Tests cover cardinal rotation about the authored frame center, the 90/270
+  width/height swap, non-finite fail-closed NaN bounds per axis, negative extent
+  clamp to zero, full `NormalizeRotation` cardinal snapping and fail-closed
+  off-axis normalization. Text/TextBox industrial contract, canvas layout, and
+  print pipeline unchanged.
+
+## Pure industrial uniform vector icons & pixel-perfect geometry (0.266)
+
+- Rewrote all 40 application icons using 100% pure mathematical vector geometry (replacing string-based text rendering to guarantee zero font-metric distortion or alignment drift).
+- Established a unified industrial color system matching professional engineering suites (Solid Dark Slate `#1E293B` outlines, Industrial Blue `#1D4ED8` primary actions, and calibrated spot accents: Amber `#D97706`, Emerald `#059669`, and Crimson `#DC2626`).
+- Pixel-perfect optical centering on a $48\times 48\text{ px}$ grid with $40\times 40\text{ px}$ active bounding box and uniform $2.0-2.4\text{ px}$ stroke weights.
+- Text/TextBox industrial contract, canvas layout, and print pipeline unchanged.
+
+## High-contrast non-inverted icon color palette & optical alignment (0.265)
+
+- Re-rendered all 40 icons with solid, high-contrast foreground ink and vibrant semantic accents, completely eliminating inverted/washed-out light-blue strokes on light button backgrounds.
+- Calibrated optical centering and bounding box geometry ($48\times 48\text{ px}$ canvas with uniform $40\times 40\text{ px}$ optical target and $2.0-2.6\text{ px}$ stroke weights).
+- Added `RenderOptions.BitmapScalingMode="HighQuality"`, `SnapsToDevicePixels="True"`, and `UseLayoutRounding="True"` to all button and header icon containers.
+- Text/TextBox industrial contract, canvas layout, and print pipeline unchanged.
+
+## App-wide modern vector icons & distinct semantic color coding (0.264)
+
+- Redesigned and generated all 40 application vector icons with high-DPI anti-aliased geometry, distinct color coding, and semantic clarity.
+- Eliminated dull inverse monochrome duplicates; organized functional domains by vibrant hues (Sapphire/Amber for Files, Coral/Emerald for Undo/Redo & History, Crimson for Delete, Obsidian/Cyan for Selection & Snapping, Royal Purple/Indigo for Text/Box, Emerald for Excel, Azure for Database, Obsidian/Blue for Thermal Printing, and Slate/Cyan for Settings).
+- Refined `IconImage` and button scaling styles with `HighQuality` bicubic filtering and `SnapsToDevicePixels`.
+- Added standalone `tools/IconGenerator` project for automated icon rendering.
+- Text/TextBox industrial contract, canvas layout, and print pipeline unchanged.
+
+## ITF-14 & linear barcode Bearer (guard) bars (0.263)
+
+- Added `BearerBarStyle` enum (`None`, `TopBottom`, `Frame`) and `BearerBarThicknessMm` to `LabelObject`, `LabelObjectCloner`, `SceneObjectSnapshot`, and `BarcodeRenderOptions`.
+- Vector and raster barcode renderers draw top/bottom and enclosing box frames for shipping container and master carton packaging barcodes.
+- Added Bearer Bars and Bearer thickness controls to barcode properties panel in `MainWindow.xaml`.
+- Preflight validation enforces linear-only restriction and thickness range (0.2–5.0 mm).
+- Text/TextBox industrial contract, canvas layout, and print pipeline unchanged.
+
+## Print method: Graphic vs Printer-native (0.262)
+
+- Added `PrintMethod` enum (`ApplicationGraphic`, `PrinterNative`) to `PrinterProfile`.
+- Manifest and machine-parseable `PrintOperationLogEntry` explicitly record `PrintMethod` and `NativeCommandsUsed` metadata without silent fallback.
+- Added Print Method setting to `PrintPreviewWindow` setup panel.
+- Preflight validation fails closed with actionable diagnostic when `PrinterNative` is selected without an active direct hardware command driver.
+- Text/TextBox industrial contract, canvas layout, and print pipeline unchanged.
+
+## GS1 AI registry growth & logistics standards (0.261)
+
+- Extended `Gs1AiRegistry` with standard supply-chain / logistics AIs: variants (20, 22), secondary serial/source (250, 251), monetary amounts & prices (390x, 391x, 392x, 393x), country codes & subdivisions (423, 427), NATO stock (7001), meat cuts (7002), potency (7004), asset & service IDs (8003 GRAI, 8004 GIAI, 8006 ITIP, 8018/8019 GSRN).
+- Fail-closed preflight validation for all newly added AI structures, lengths, and check digits.
+- Text/TextBox industrial contract, canvas layout, and print pipeline unchanged.
+
+## 2D industrial parity (QR & Data Matrix) (0.260)
+
+- Polished 2D barcode authoring terminology in Properties panel (`2D Mode`, `ECC level`, `Symbol version`, `Module size (px)`).
+- Unified 2D matrix module sizing and preflight checks across QR Code and DataMatrix (`IsSquare2DCodeLike`).
+- Sub-2-dot fixed modules at print DPI fail closed with actionable diagnostics.
+- Text/TextBox industrial contract, canvas layout, and print pipeline unchanged.
+
+## Code 39 wide:narrow ratio & physical quiet zone (0.259)
+
+- Added Code 39 wide:narrow ratio selection (`Code39WideNarrowRatio`, `Code39RatioContract`) supporting `2.0:1`, `2.2:1`, `2.5:1`, `3.0:1`.
+- SizedFromX / render pipeline reweights Code 39 wide and narrow runs with exact ratio mathematics.
+- Preflight validation enforces USS-39 / ISO 16388 rules (Ratio 2.0:1 requires effective X >= 0.508 mm).
+- Added physical quiet zone readout (mm) at real print-plan DPI with fail-closed preflight against standard minimums (`max(10X, 2.54 mm)` per side).
+- Updated Barcode Properties panel in MainWindow with Code 39 ratio selector and physical quiet zone readout.
+- Text/TextBox industrial contract, canvas layout, and print pipeline unchanged.
+
+## GitHub release auto-update (0.258)
+
+- Added GitHub Releases auto-update checker and downloader (`AppUpdateService`, `GitHubReleaseParser`, `UpdateWindow`).
+- Integrated "Update" button on MainWindow Ribbon (Help section) and "Check for Updates" button in User Guide HelpWindow (About section).
+- Asynchronous non-blocking GitHub API query with semver tag parsing, changelog notes display, setup installer download with progress bar, and automated installer launch.
+- Fallback to browser release URL on network/installer errors or missing setup asset.
+- Text/TextBox industrial contract, canvas layout, and print pipeline unchanged.
+
+## Excel alignment icons replace dropdowns (0.251)
+
+- Horizontal Left/Center/Right/Justify and vertical Top/Middle/Bottom
+  are 24 px Excel paragraph icons (`26:5`). No Align/Vertical ComboBox
+  in Text Style. `TextStyleAlignmentContract` owns exclusive on-state.
+- Text/TextBox contract unchanged.
+
+## Excel icon font toolbar + licensed catalog (0.250)
+
+- B/I/U are a 24 px segmented Excel icon group (`Properties.TextStyle.IconGroup`).
+- Font list is `TextStylePickerCatalog.LicensedFamilies` only: Windows
+  inbox + SIL/Apache faces if installed. Unlicensed machine fonts
+  (`CustomerBrand`, `Comic Sans MS`, `Arial Narrow`) stay out.
+- Figma: `kqyNBI0DgRHnPzJTDBIui5` node `25:5`. Text/TextBox contract
+  unchanged.
+
+## Excel-like font and size picker (0.249)
+
+- Properties Text Style is one compact row: typeable font family with
+  live family preview, typeable point size (4–200 via
+  `TextStylePickerCatalog`), and B/I/U toggles.
+- Figma authority: `kqyNBI0DgRHnPzJTDBIui5` node `24:5`
+  (`ANLAbel — Excel-like font size picker v0.249`). Handoff:
+  `docs/TEXT_STYLE_PICKER_UI_HANDOFF.md`.
+- Text/TextBox industrial contract, padding presets and fit modes are
+  unchanged.
+
+## Mutation scope adds LabelGuideContract (0.248)
+
+- Blocking mutate list is `MmConverter`, `DeviceDotQuantizer`,
+  `EffectiveDpiContract`, `PrintableAreaContract`, `MediaDimensionContract`,
+  `SnapToleranceContract`, `NudgeStepContract`, `SnapGridContract`,
+  `SnapHysteresisState`, `SnapCandidateSelector`, `Code39RatioContract`,
+  `ImageResolutionContract`, `LinearBarcodeModuleContract`,
+  `MatrixSquareModuleFit`, `BarcodeCheckDigitContract`, `BarcodeHriLayout`,
+  `LineBoundsContract` and `LabelGuideContract`. Thresholds stay
+  `high/low/break = 90`.
+- Combined mutation score `94.80%` (654 killed, 31 survived, 2 timeout).
+  `LabelGuideContract` scored `91.67%` of its tested mutants (44 killed,
+  4 survived). Leftover survivors are equivalent `length <= 0` vs `< 0`,
+  coverage-based `ThrowIfNull`, and a NaN probe early-return that still
+  yields null.
+- Tests cover clamp axes, non-finite length, 3-decimal AwayFromZero,
+  IsValid bounds, 8 DIP hit window via `MmConverter`, locked/hidden
+  filters, ordinal and position order. Text/TextBox unchanged.
+
+## Mutation scope adds LineBoundsContract (0.247)
+
+- Blocking mutate list is `MmConverter`, `DeviceDotQuantizer`,
+  `EffectiveDpiContract`, `PrintableAreaContract`, `MediaDimensionContract`,
+  `SnapToleranceContract`, `NudgeStepContract`, `SnapGridContract`,
+  `SnapHysteresisState`, `SnapCandidateSelector`, `Code39RatioContract`,
+  `ImageResolutionContract`, `LinearBarcodeModuleContract`,
+  `MatrixSquareModuleFit`, `BarcodeCheckDigitContract`, `BarcodeHriLayout`
+  and `LineBoundsContract`. Thresholds stay `high/low/break = 90`.
+- Combined mutation score `95.03%` (610 killed, 27 survived, 2 timeout).
+  `LineBoundsContract` scored `100%` of its tested mutants (50 killed).
+- Tests cover half-stroke hull, OutlineStyle.None, Dash/Dot, reversed and
+  vertical endpoints, 0,0 width/height fallback on both LabelObject and
+  SceneObjectSnapshot, single-zero real endpoints, non-finite coordinates
+  and non-positive stroke. Text/TextBox unchanged.
+
+## Mutation scope adds BarcodeHriLayout (0.246)
+
+- Blocking mutate list is `MmConverter`, `DeviceDotQuantizer`,
+  `EffectiveDpiContract`, `PrintableAreaContract`, `MediaDimensionContract`,
+  `SnapToleranceContract`, `NudgeStepContract`, `SnapGridContract`,
+  `SnapHysteresisState`, `SnapCandidateSelector`, `Code39RatioContract`,
+  `ImageResolutionContract`, `LinearBarcodeModuleContract`,
+  `MatrixSquareModuleFit`, `BarcodeCheckDigitContract` and
+  `BarcodeHriLayout`. Thresholds stay `high/low/break = 90`.
+- Combined mutation score `94.61%` (559 killed, 27 survived, 3 timeout).
+  `BarcodeHriLayout` scored `100%` of its tested mutants (58 killed).
+- Tests cover Disabled clamp, unsupported placement, non-finite frame/ink,
+  application font bounds 5–20 pt, width slack 0.001 mm, 0.5 mm bar floor,
+  Below/Above frame occupancy and the bool `showHri` mapping. Text/TextBox
+  unchanged.
+
+## Mutation scope adds BarcodeCheckDigitContract (0.245)
+
+- Blocking mutate list is `MmConverter`, `DeviceDotQuantizer`,
+  `EffectiveDpiContract`, `PrintableAreaContract`, `MediaDimensionContract`,
+  `SnapToleranceContract`, `NudgeStepContract`, `SnapGridContract`,
+  `SnapHysteresisState`, `SnapCandidateSelector`, `Code39RatioContract`,
+  `ImageResolutionContract`, `LinearBarcodeModuleContract`,
+  `MatrixSquareModuleFit` and `BarcodeCheckDigitContract`. Thresholds stay
+  `high/low/break = 90`.
+- Combined mutation score `94.03%` (502 killed, 27 survived, 2 timeout).
+  `BarcodeCheckDigitContract` scored `96.20%` of its tested mutants; the 2
+  survivors are equivalent `All`/`Any` and `||`/`&&` on the ITF non-digit
+  early-out (both paths still fail closed).
+- Tests drive public `Validate`, `FormatHriText`, `ComputeCode39CheckDigit`,
+  `ComputeItfCheckDigit` and `HasValidTrailingCheckDigit` with published
+  Mod-43 / Mod-10 identities, empty/unsupported symbology fail-closed and
+  length-2 hide/verify boundaries. Text/TextBox unchanged.
+
+## Mutation scope adds MatrixSquareModuleFit (0.244)
+
+- Blocking mutate list is `MmConverter`, `DeviceDotQuantizer`,
+  `EffectiveDpiContract`, `PrintableAreaContract`, `MediaDimensionContract`,
+  `SnapToleranceContract`, `NudgeStepContract`, `SnapGridContract`,
+  `SnapHysteresisState`, `SnapCandidateSelector`, `Code39RatioContract`,
+  `ImageResolutionContract`, `LinearBarcodeModuleContract` and
+  `MatrixSquareModuleFit`. Thresholds stay `high/low/break = 90`.
+- Combined mutation score `93.65%` (426 killed, 25 survived, 2 timeout).
+  `MatrixSquareModuleFit` leftover survivors are the unused shrink-while
+  safety net (no integer-dot fixture overshoots the floor) plus equivalent
+  `±1e-9` arithmetic.
+- Tests cover square/non-square DPI, X-limited vs Y-limited frames, 1-dot
+  tight frame and fail-closed native/frame/DPI. Text/TextBox unchanged.
+
+## Mutation scope adds LinearBarcodeModuleContract (0.243)
+
+- Blocking mutate list is `MmConverter`, `DeviceDotQuantizer`,
+  `EffectiveDpiContract`, `PrintableAreaContract`, `MediaDimensionContract`,
+  `SnapToleranceContract`, `NudgeStepContract`, `SnapGridContract`,
+  `SnapHysteresisState`, `SnapCandidateSelector`, `Code39RatioContract`,
+  `ImageResolutionContract` and `LinearBarcodeModuleContract`. Thresholds stay
+  `high/low/break = 90`.
+- Combined mutation score `94.90%` (372 killed, 20 survived).
+  `LinearBarcodeModuleContract` scored `95.38%` of its tested mutants; the 3
+  survivors are the equivalent `+ 1e-9 <` vs `<=` floor compare and two
+  interpolated message fragments.
+- Tests cover 2-dot/300 DPI floor-only risk, `HasIndustrialRisk` either-flag,
+  exact 0.19 mm floor, Estimate/SizedFromX/OnePrinterDot fail-closed and
+  exception messages. Text/TextBox unchanged.
+
+## Mutation scope adds ImageResolutionContract (0.242)
+
+- Blocking mutate list is `MmConverter`, `DeviceDotQuantizer`,
+  `EffectiveDpiContract`, `PrintableAreaContract`, `MediaDimensionContract`,
+  `SnapToleranceContract`, `NudgeStepContract`, `SnapGridContract`,
+  `SnapHysteresisState`, `SnapCandidateSelector`, `Code39RatioContract` and
+  `ImageResolutionContract`. Thresholds stay `high/low/break = 90`.
+- Combined mutation score `94.80%` (310 killed, 17 survived).
+  `ImageResolutionContract` scored `100%` of its tested mutants.
+- Tests cover 25.4 mm = 1 inch PPI identity, independent axes, device-grid
+  epsilon, `IsValid` fail-closed fields and exception messages on Observe.
+  Text/TextBox unchanged.
+
+## Mutation scope adds Code39RatioContract (0.241)
+
+- Blocking mutate list is `MmConverter`, `DeviceDotQuantizer`,
+  `EffectiveDpiContract`, `PrintableAreaContract`, `MediaDimensionContract`,
+  `SnapToleranceContract`, `NudgeStepContract`, `SnapGridContract`,
+  `SnapHysteresisState`, `SnapCandidateSelector` and `Code39RatioContract`.
+  Thresholds stay `high/low/break = 90`.
+- Combined mutation score `93.73%` (254 killed, 17 survived).
+  `Code39RatioContract` scored `100%` of its tested mutants.
+- Tests cover USS-39 0.508 mm / 2.54 mm bounds, every authored ratio,
+  unsupported enum, 10X-or-floor quiet zone, non-negative observed modules
+  and the Ratio 2.0 epsilon boundary. Text/TextBox unchanged.
+
+## Mutation scope adds SnapCandidateSelector (0.240)
+
+- Blocking mutate list is `MmConverter`, `DeviceDotQuantizer`,
+  `EffectiveDpiContract`, `PrintableAreaContract`, `MediaDimensionContract`,
+  `SnapToleranceContract`, `NudgeStepContract`, `SnapGridContract`,
+  `SnapHysteresisState` and `SnapCandidateSelector`. Thresholds stay
+  `high/low/break = 90`.
+- Combined mutation score `93.03%` (227 killed, 17 survived).
+  `SnapCandidateSelector` scored `94.74%` of its tested mutants; the 1
+  survivor is the `ThrowIfNull` statement under coverage-based testing.
+- Tests cover Delta, priority-over-distance, closer-then-ordinal tie-break,
+  zero distance, exact acquire boundary, negative distance, null input and
+  non-positive/non-finite acquire tolerance. Text/TextBox unchanged.
+
+## Mutation scope adds SnapHysteresisState (0.239)
+
+- Blocking mutate list is `MmConverter`, `DeviceDotQuantizer`,
+  `EffectiveDpiContract`, `PrintableAreaContract`, `MediaDimensionContract`,
+  `SnapToleranceContract`, `NudgeStepContract`, `SnapGridContract` and
+  `SnapHysteresisState`. Thresholds stay `high/low/break = 90`.
+- Combined mutation score `92.89%` (209 killed, 16 survived).
+  `SnapHysteresisState` scored `100%` of its tested mutants.
+- Tests cover hold inside the release window, ignore a competing candidate,
+  exact boundary, zero-tolerance exact-only hold, negative tolerance fail-closed
+  and Reset. Text/TextBox unchanged.
+
+## Mutation scope adds SnapGridContract (0.238)
+
+- Blocking mutate list is `MmConverter`, `DeviceDotQuantizer`,
+  `EffectiveDpiContract`, `PrintableAreaContract`, `MediaDimensionContract`,
+  `SnapToleranceContract`, `NudgeStepContract` and `SnapGridContract`.
+  Thresholds stay `high/low/break = 90`.
+- Combined mutation score `92.52%` (198 killed, 16 survived).
+  `SnapGridContract` scored `100%` of its tested mutants.
+- Tests cover default/min/max step, AwayFromZero midpoints, non-finite
+  position → origin, unsafe step fallback, exact acquire boundary and
+  `+Infinity` tolerance reject. Text/TextBox unchanged.
+
+## Mutation scope adds NudgeStepContract (0.237)
+
+- Blocking mutate list is `MmConverter`, `DeviceDotQuantizer`,
+  `EffectiveDpiContract`, `PrintableAreaContract`, `MediaDimensionContract`,
+  `SnapToleranceContract` and `NudgeStepContract`. Thresholds stay
+  `high/low/break = 90`.
+- Combined mutation score `91.88%` (181 killed, 16 survived).
+  `NudgeStepContract` scored `100%` of its tested mutants.
+- Tests cover named physical-mm steps, all four directions, unknown mode
+  fallback and unknown direction no-move. Text/TextBox unchanged.
+
+## Mutation scope adds SnapToleranceContract (0.236)
+
+- Blocking mutate list is `MmConverter`, `DeviceDotQuantizer`,
+  `EffectiveDpiContract`, `PrintableAreaContract`, `MediaDimensionContract`
+  and `SnapToleranceContract`. Thresholds stay `high/low/break = 90`.
+- Combined mutation score `91.75%` (178 killed, 16 survived).
+  `SnapToleranceContract` scored `90%` of its tested mutants; the 1 survivor
+  is equivalent (`< 0` vs `<= 0` on a zero DIP budget still yields 0 mm).
+- Tests cover zoom clamp/fallback, acquire/release ratio, inverse zoom
+  scaling and invalid screen budgets. Text/TextBox unchanged.
+
+## Mutation scope adds MediaDimensionContract (0.235)
+
+- Blocking mutate list is `MmConverter`, `DeviceDotQuantizer`,
+  `EffectiveDpiContract`, `PrintableAreaContract` and `MediaDimensionContract`.
+  Thresholds stay `high/low/break = 90`.
+- Combined mutation score `91.85%` (169 killed, 15 survived).
+  `MediaDimensionContract` scored `62.86%` of its tested mutants; the 13
+  survivors are equivalent (zero/non-finite inputs still fail the later DIP
+  comparison). Two DeviceDotQuantizer equivalents remain.
+- Tests cover exact 25.4 mm = 96 DIP identity, each axis, zero tolerance,
+  wider tolerance, swapped axes and non-finite/non-positive inputs.
+  Text/TextBox unchanged.
+
+## Mutation scope adds PrintableAreaContract (0.234)
+
+- Blocking mutate list is `MmConverter`, `DeviceDotQuantizer`,
+  `EffectiveDpiContract` and `PrintableAreaContract`. Thresholds stay
+  `high/low/break = 90`.
+- Combined mutation score `98.66%` (147 killed, 2 equivalent DeviceDotQuantizer
+  survivors). `PrintableAreaContract` scored `100%`.
+- Strengthened `PrintableAreaContractTests` cover both axes, exact DIP
+  tolerance, missing/invalid media, overflow, non-finite values and empty
+  `FailureCode` → `unverified`. Text/TextBox unchanged.
+
+## Mutation scope adds EffectiveDpiContract (0.233)
+
+- Blocking mutate list is `MmConverter`, `DeviceDotQuantizer` and
+  `EffectiveDpiContract`. Thresholds stay `high/low/break = 90`.
+- Combined mutation score `97.40%` (75 killed, 2 equivalent DeviceDotQuantizer
+  survivors). `EffectiveDpiContract` scored `100%`.
+- Strengthened `EffectiveDpiContractTests` cover 0 / negative / 2400 / 2401
+  on both axes. Text/TextBox and print-queue fail-closed behavior unchanged.
+
+## QR fills the frame without distorting modules (0.232)
+
+- Square 2D uses `MatrixSquareModuleFit`: integer module scale, leftover is even
+  quiet-zone pad smaller than one module. Independent W/H nearest-neighbour
+  stretch is gone.
+- Preview/print draw the fitted bitmap centered; designer uses `Stretch.Uniform`.
+- Linear SizedFromX and Text/TextBox are unchanged. Existing quiet-zone values stay.
+- Tests: `MatrixSquareModuleFitTests`, `QrFrameFillContractTests` (including a
+  non-square 40×28 mm box), `qr fills authored frame when object is enlarged`.
+
+## QR fills the authored object frame (0.231)
+
+- Matrix barcodes (QR / Data Matrix / Aztec / PDF417) encode the native module
+  matrix (authored quiet zone only) then nearest-neighbour fit the exact object
+  width/height. ZXing integer scale-and-center leftover no longer grows into a
+  white ring when the operator drags the object larger.
+- Preview/print draw that bitmap into the authored symbol rectangle.
+- New QR objects default to a 2-module quiet zone (existing files keep authored
+  values). Text/TextBox contract unchanged.
+- Regressions: `QrFrameFillContractTests`,
+  `qr fills authored frame when object is enlarged`.
+
+## Mutation scope expansion (0.230)
+
+- Blocking Stryker mutate list is `Geometry/MmConverter.cs` plus
+  `Geometry/DeviceDotQuantizer.cs`. Thresholds stay `high/low/break = 90`.
+- DeviceDotQuantizer tests now cover SnapDip idempotence, AwayFromZero
+  midpoints, negative DPI/width and non-finite DIP. MmConverter midpoint
+  rounding is asserted on the shipped `MmToPrinterDots` path.
+- Header uniqueness and 1024×600 shell fixtures remain closed history.
+
+## Designer header uniqueness + target-scale shell (0.229)
+
+- Official working tree is `H:\00_REPOS_PROJECTS\ANLABEL`. Deleted C: Grok
+  clones cannot create work. Only `docs/LOCAL_LABEL_PRODUCT_CONTRACT.md` and
+  `docs/reinvention/07-execution-plan.md` are the active backlog.
+- Figma `https://www.figma.com/design/zdN71qfzrYV6pPt1b2FRRc` node `5:2`
+  (`ANLAbel — Header uniqueness v0.229`) is the exact header authority.
+- Quick Access + Ribbon: one command, one placement, unique PNG. Zoom stays on
+  `Shell.Status.Zoom`. Snap-to-objects uses `snap_objects.png`; snap-to-grid
+  uses `snap_grid.png`.
+- Handoff: `docs/DESIGNER_HEADER_UNIQUENESS_UI_HANDOFF.md`.
+- Regressions: `designer header commands are unique`,
+  `designer shell layout at target scales`,
+  `DesignerHeaderChromeContractTests.ShippedHeader_HasOneCommandPlacementAndUniqueGlyphs`.
+- Text/TextBox ownership, wrap/clip and resize lifecycle unchanged.
+
+## Atomic local data transforms
+
+- `DataTransformPipeline` now treats a transform set as an all-or-nothing
+  operation: any evaluation failure returns the unchanged source record and
+  publishes no derived-field lineage.
+- A derived output may not shadow a case-insensitive source field; that schema
+  conflict fails before any formula evaluation.
+- Print Preview receives the same fully transformed row set as Quick/Batch
+  Print; a failed row blocks preview preparation rather than falling back to raw
+  `DataView` values.
+- A linked Excel source is identified by SHA-256 content, length and last-write
+  metadata at import. Any different or unavailable identity blocks Preview and
+  quick-print preparation; displayed pages remain snapshot evidence only.
+- This prevents preview or print preparation from observing values created
+  before a later invalid transform; cycle, parse and evaluation failures all
+  remain fail-closed.
+- Unit regression: `TransformPipelineDoesNotExposePartialValuesWhenAnyTransformFails`.
+
+## Local automation prepared-batch identity
+
+- L4 preparation now creates a payload-free immutable identity binding the
+  detected event, source/configuration fingerprints, exact template scene hash
+  and ordered prepared-record value hash.
+- The identity is deterministic for the same inputs and changes when any record
+  value changes; it creates no manifest, queue request or print operation.
+- Regression: `automation prepared batch binds source configuration template and
+  data identities`.
+
+## Automation manifest provenance
+
+- `PrintJobManifest` v3 binds optional local automation event/trigger,
+  configuration/source and prepared-batch identities into its fingerprint.
+- No raw file path or prepared record value is persisted; existing manifest v1/v2
+  history remains readable through compatibility fingerprint validation.
+- Unit regression verifies provenance tampering fails and raw row values do not
+  appear in serialized manifest metadata.
+
+## Automation exact preflight
+
+- Prepared automation batches now call the shared preflight validator only when
+  their configuration/data/template hashes, saved template queue and an injected
+  named-queue lookup all agree.
+- The service is evidence-only: it creates no manifest, durable job, queue call
+  or file mutation. Missing/mismatched queues fail closed without default-printer
+  fallback.
+
+## Automation explicit dispatch and recovery
+
+- Local automation records `Prepared -> Dispatching` before invoking its explicit
+  dispatcher. The same event cannot enter that state twice, so duplicate
+  notifications never cause a second invocation.
+- Accepted submission ends in `Dispatched` without claiming physical output;
+  rejection, exception, cancellation, or a restart during dispatch ends in
+  `Blocked`. There is no automatic retry.
+- Regression: `automation dispatch is explicit, durable and duplicate-safe`.
+
+## Automation local archive and quarantine
+
+- Archive/quarantine uses a durable moving state before a same-volume
+  `File.Move`; cross-volume copy/delete is rejected.
+- The source must be a non-link file within the configured watch root; the
+  destination root must be outside it and contains an event-ID directory.
+- Regression: `file-drop archive move is local, atomic and path-validated`.
+
+## Automation history projection
+
+- `AutomationJobHistoryStore` records an integrity-chained, payload-free link
+  from automation event and prepared batch to the durable job ID and optional
+  manifest fingerprint.
+- Dispatch is finalized only after that link is durable; a dispatcher result
+  without a job ID or an unwritable history link fails closed as `Blocked`.
+
+## Current release override: single unrestricted local build (0.225)
+
+- Product licensing code is removed: no trial clock, activation key, machine
+  binding, activation dialog, runtime entitlement check or key generator remains.
+- Release packaging produces one local Windows application through
+  `build-release.ps1` and `installer/ANLAbel-x64.iss`.
+- The legal `LICENSE` file and third-party notices remain distribution metadata;
+  they do not gate application execution.
+- Release gates verify there is no product-licensing source/project dependency
+  and the single installer shares the canonical application version.
+
+## Muc tieu Phase 1
+- Tao ung dung Windows desktop WPF ten ANLAbel.
+- Dung kien truc MVVM, tach model/service ro rang.
+- Luu toa do va kich thuoc object bang mm, khong luu pixel.
+- Tao label canvas theo kich thuoc that bang mm, preview chuyen doi mm sang WPF device-independent units.
+- Ho tro object Text, Rectangle, Line.
+- Ho tro chon, keo tha, resize va sua properties co ban.
+- Luu/mo template JSON voi duoi `.anlabel`.
+
+## Pham vi khong lam trong Phase 1
+- Chua import Excel/CSV.
+- Chua barcode/QR/Data Matrix.
+- Chua in tem.
+- Chua multi-select, ruler day du, undo/redo nang cao.
+- Chua export PDF/PNG.
+
+## Cau truc solution
+- `src/ANLAbel.App`: WPF UI, Views, ViewModels, Controls.
+- `src/ANLAbel.Core`: Models, Enums, Interfaces, Geometry, Commands dung chung.
+- `src/ANLAbel.Project`: Service luu/mo file `.anlabel` bang JSON.
+- `src/ANLAbel.Data`: Placeholder cho Excel/CSV Phase 2.
+- `src/ANLAbel.Barcode`: Placeholder interface/engine barcode Phase 3.
+- `src/ANLAbel.Printing`: Placeholder cho print pipeline Phase 4.
+- `src/ANLAbel.Tests`: Test runner nhe cho conversion, expression, save/load.
+- `docs`: Tai lieu kien truc va ghi chu in/barcode.
+
+## Buoc thuc hien
+
+### 1. Scaffold solution
+- Tao `ANLAbel.sln`.
+- Tao WPF project `ANLAbel.App`.
+- Tao class library cho Core, Project, Data, Barcode, Printing.
+- Tao test runner nhe `ANLAbel.Tests`.
+- Them reference giua cac project.
+
+### 2. Core models va geometry
+- Tao `LabelTemplate`.
+- Tao `LabelObject`.
+- Tao `ObjectType`, `LabelOrientation`, `TextAlignmentMode`.
+- Tao `MmConverter` cho:
+  - mm -> WPF DIP theo 96 DPI.
+  - mm -> printer dots theo DPI may in.
+  - DIP -> mm cho thao tac keo tha/resize tren canvas.
+
+### 3. Project service
+- Tao `IProjectFileService`.
+- Tao `ProjectFileService` dung `System.Text.Json`.
+- Dam bao JSON doc duoc Unicode va object property ro rang.
+- Luu/mo file `.anlabel`.
+
+### 4. MVVM ha tang
+- Tao `ObservableObject`.
+- Tao `RelayCommand`.
+- Tao `MainViewModel`.
+- Tao selected object binding hai chieu voi properties panel.
+
+### 5. Designer UI
+- Tao `MainWindow`.
+- Layout:
+  - Toolbar tren cung.
+  - Toolbox ben trai.
+  - Canvas thiet ke o giua.
+  - Properties panel ben phai.
+- Them command:
+  - New template.
+  - Save.
+  - Open.
+  - Add Text.
+  - Add Rectangle.
+  - Add Line.
+  - Zoom in/out.
+
+### 6. Label canvas control
+- Tao `LabelDesignerCanvas`.
+- Ve label background theo width/height mm.
+- Hien grid nhe theo mm.
+- Render object theo toa do mm.
+- Chon object bang click.
+- Keo object bang mouse.
+- Resize object bang grip goc duoi phai.
+- Cap nhat model bang mm sau moi thao tac.
+
+### 7. Properties panel
+- Sua duoc:
+  - X mm
+  - Y mm
+  - Width mm
+  - Height mm
+  - Text
+  - Font size
+- Disable khi chua chon object.
+
+### 8. Documentation
+- Tao `docs/architecture.md`.
+- Tao `docs/print-calibration.md`.
+- Tao `docs/barcode-notes.md`.
+- Tao `docs/license-notices.md`.
+
+### 9. Verification
+- Build solution.
+- Chay test runner:
+  - mm conversion.
+  - expression binding placeholder co ban.
+  - save/load template.
+- Neu co the, chay app bang `dotnet run --project src/ANLAbel.App`.
+
+## Tieu chi hoan thanh Phase 1
+- Build thanh cong.
+- Mo duoc app WPF.
+- Tao template moi theo width/height mm.
+- Them Text/Rectangle/Line.
+- Keo object tren canvas va toa do properties doi theo mm.
+- Resize object va kich thuoc properties doi theo mm.
+- Sua properties va object tren canvas cap nhat.
+- Luu template `.anlabel`.
+- Mo lai template va giu dung toa do/kich thuoc mm.
+
+## Phase 2 - Excel Binding
+
+### Pham vi theo dieu chinh moi
+- Chi uu tien Excel `.xlsx` va `.xlsm`.
+- Khong lam CSV trong buoc nay.
+
+### Buoc thuc hien Phase 2
+- Them `ClosedXML` vao `ANLAbel.Data`.
+- Tao `ExcelDataService`:
+  - Lay danh sach sheet.
+  - Doc header dong 1.
+  - Trim khoang trang.
+  - Loai bo ky tu xuong dong trong cell.
+  - Giu Unicode tieng Viet.
+- Them nut `Import Excel` tren toolbar.
+- Cho chon sheet khi import.
+- Hien thi data bang DataGrid preview phia duoi.
+- Cho chon mot row trong DataGrid.
+- Them `BindingExpression` cho Text object.
+- Khi chon row, Text object render theo cu phap `{ColumnName}`.
+
+### Tieu chi hoan thanh Phase 2 buoc dau
+- Import duoc `.xlsx/.xlsm`.
+- Chon duoc sheet.
+- Hien thi du lieu tren table preview.
+- Chon dong preview lam tem cap nhat.
+- Binding nhu `P{PartNo} Q{Qty} 1T{Lot}` hoat dong voi Text object.
+
+## Phase 3 - Barcode
+
+### Pham vi dang lam
+- Dung `ZXing.Net` sau interface `IBarcodeRenderer`.
+- Ho tro:
+  - Code 128
+  - QR Code
+  - Data Matrix ECC200
+- Render barcode thanh pixel buffer theo kich thuoc mm va DPI truyen vao.
+- UI WPF chuyen pixel buffer thanh `BitmapSource` de preview.
+- Khi du lieu binding hoac kich thuoc object thay doi, barcode duoc render lai.
+
+### Tieu chi hoan thanh Phase 3 buoc dau
+- Them duoc object Code 128, QR Code, Data Matrix tu toolbar/toolbox.
+- Barcode lay du lieu tu `BindingExpression` neu co row Excel.
+- Barcode lay static text khi khong binding Excel.
+- Validate barcode data rong.
+- Co test render Code 128, QR Code, Data Matrix.
+
+### Dieu chinh barcode UI
+- Toolbar/toolbox chi con mot nut `Barcode`.
+- Chuan barcode duoc chon trong panel properties ben phai.
+- Moi object barcode luu `BarcodeSymbology`.
+- Danh sach barcode gom Code 128, QR Code, Data Matrix, Code 39, Code 93, EAN-13, EAN-8, UPC-A, UPC-E, ITF, Codabar, PDF417, Aztec, MSI, Plessey.
+
+## Phase 4 - Printing
+
+### Dinh huong san pham bat buoc
+- ANLAbel duoc dinh huong truoc tien cho may in tem nhan cong nghiep va workflow tem san xuat/logistics.
+- Moi quyet dinh lien quan den printer setup, khổ giay, orientation, DPI, calibration, paper feed, preview va print pipeline phai uu tien hanh vi cua may in tem nhan cong nghiep truoc may in van phong.
+- Driver can duoc xem la nguon su that chinh cho kho giay/huong giay neu driver expose du lieu theo cach doc duoc.
+- Khong duoc mac dinh chi can `PrintCapabilities.PageMediaSizeCapability` la du cho nhom may in nay.
+- Neu WPF `PrintCapabilities` khong du, huong tiep theo hop ly la fallback doc danh sach kho giay qua API gan driver hon nhu `System.Drawing.Printing.PrinterSettings.PaperSizes`, sau do moi den driver preferences/DEVMODE, va cuoi cung moi la nhap tay neu van khong lay duoc.
+- Khong dung lai danh sach kho giay hardcode cua phan mem cho luong printer setup chinh.
+
+### Pham vi buoc dau
+- In qua Windows PrintDialog / Windows printer driver.
+- Them nut `Print` de in template voi row Excel hien tai.
+- Them nut `Test Print` de in calibration ruler.
+- Tao `PrintService` rieng trong `ANLAbel.Printing`.
+- Tao `LabelVisualRenderer` render tu model mm sang WPF physical units.
+- Barcode duoc render lai trong print pipeline theo DPI cua print ticket/profile.
+
+### Nguyen tac da ap dung
+- Khong in anh preview cua canvas.
+- Khong luu toa do pixel.
+- Page size tinh tu label width/height mm.
+- Calibration visual co vach 10 mm de do sai lech thuc te.
+
+### Viec can lam tiep trong Phase 4
+- Them UI luu printer profile theo tung may in.
+- In selected rows.
+- Can test thuc te tren may in tem vi moi driver xu ly page media size khac nhau.
+
+### Da bo sung trong Phase 4
+- UI chinh printer profile:
+  - Label width/height mm.
+  - DPI.
+  - Offset X/Y mm.
+  - Scale X/Y.
+- `Print All Rows` cho toan bo Excel preview.
+- `Copies` co dinh.
+- `Copy field` theo cot Excel, vi du `QtyPrint` hoac `{QtyPrint}`.
+- Startup printer setup dialog:
+  - Liet ke Windows printers bang `System.Printing`.
+  - Uu tien printer co ten/driver giong may in tem nhan.
+  - Lay paper size tu driver theo huong uu tien cho may in tem nhan cong nghiep, khong gioi han duy nhat o `PrintCapabilities.PageMediaSizeCapability`.
+  - Chon paper size se set template width/height va printer profile.
+  - PrintDialog tu chon lai printer da luu neu con ton tai.
+- Print Preview bang `Ctrl+P`:
+  - Preview tung tem/page theo row Excel.
+  - 5 row Excel = 5 tem/page preview.
+  - Panel output ben phai co printer name, driver setting va print mode.
+  - Nut printer settings mo Windows PrintDialog de chon driver/output.
+- Print history log:
+  - Ghi log sau khi lenh in gui thanh cong.
+  - Luu tap trung vao `%AppData%/ANLAbel/print-history.xlsx`.
+  - Log ap dung cho moi template `.anlabel`.
+  - Ghi template, printer, kich thuoc tem, DPI, mode in, so row, so label, file Excel va sheet.
+
+## Dieu chinh UI/Designer sau Phase 4
+
+### Da hoan thanh
+- Dieu chinh lai logic Excel/database field theo huong dung workflow thiet ke tem:
+  - Them model `DatabaseField` gom Name, DisplayName va SampleValue.
+  - `DatabaseConfig` luu rieng `AvailableFields` la toan bo cot doc tu Excel va `LabelFields` la cac cot duoc phep dung trong tem.
+  - Sau khi import Excel, panel Data Sources hien 2 danh sach: `All fields from Excel` va `Fields used on label`.
+  - Co nut `Add`, `Add all`, `Remove`, `Clear` de chon truong dua vao tem.
+  - Properties khong con lay field truc tiep tu tat ca header Excel; ComboBox `Excel field` chi dung `LabelFields`.
+  - Function tab co danh sach selected label fields; bam field se chen `FIELD("TenCot")` vao object dang chon.
+  - Function module van giu `FIELD`/`CONCAT` hien co de dam bao tuong thich, nhung luong su dung chinh da dua theo field nguoi dung chon.
+- Them Function Builder de ghep cong thuc khong can tu viet `CONCAT(...)`:
+  - Nguoi dung bam field trong `LabelFields` de add vao chuoi cong thuc.
+  - Co cac nut separator nhanh nhu ` - `, ` | `, ` / `, `_`, khoang trang va `: `.
+  - Co o nhap fixed text va nut `Add text`.
+  - Danh sach formula parts hien tung thanh phan dang ghep, co `Remove`, `Clear`.
+  - Preview chi hien ket qua theo row Excel dang chon; an toan bo expression/code ky thuat, error text va Advanced modules de UI chi con nut thao tac can dung.
+  - Nut `Apply` gan cong thuc da build vao object Text/Barcode/QR/Data Matrix dang chon.
+  - Chuyen Function Builder khoi panel trai sang Properties va phan nhom thanh `2D Code Data Builder`, chi hien khi barcode standard thuoc nhom ma 2D/ma tran: QR Code, Data Matrix, Aztec, PDF417.
+  - Dropdown `Barcode standard` trong Properties da duoc nhom thanh `1D barcode` va `2D / matrix code` de nguoi dung chon dung loai ma nhanh hon.
+- Chuyen quan ly Excel/database field ra dialog rieng khi bam `Import Excel`:
+  - Tao `ExcelImportWindow` rieng.
+  - Dialog co duong dan file Excel va nut `Browse...` de chon file bat ky trong may.
+  - Sau khi chon file, app hoi sheet roi import data.
+  - Dialog hien 2 bang `All fields from Excel` va `Fields used on label` de add/remove/clear field.
+  - Data Sources panel ben trai khong con chua UI add/remove field, chi con thong tin cay Template/Objects/Database va nhac dung ribbon Import Excel.
+- Bo bang `Excel Preview` phia duoi workspace:
+  - Khong con panel preview Excel trong man hinh thiet ke chinh.
+  - Khong con splitter/hang duoi chiem dien tich khi chua co data.
+  - State/command `IsExcelPreviewVisible` va `HideExcelPreviewCommand` duoc go bo khoi ViewModel.
+  - Excel data van duoc giu trong ViewModel de print/binding, nhung quan ly thong qua dialog `Import Excel`.
+- Grid nen tem tren designer doi tu 5 mm thanh 1 mm.
+- Gioi han font chu cho Text/TextBox theo nhom phu hop tem logistic/san xuat:
+  - Khong hien toan bo font he thong nua.
+  - Danh sach uu tien: Arial, Arial Narrow, Bahnschrift, Calibri, Consolas, Courier New, Lucida Console, Segoe UI Semibold, Tahoma, Verdana.
+  - Chi hien font co cai tren may; neu may khong co font nao trong danh sach thi fallback `Segoe UI`.
+  - Font mac dinh cua object moi doi sang `Arial`.
+- Text thuong tu dong fit khung xanh theo noi dung:
+  - Object `Text` do kich thuoc chu hien tai va cap nhat Width/Height theo noi dung.
+  - Khung chon/resize mau xanh bam sat noi dung text hon, khong con rong dai du thua.
+  - Van gioi han trong bien label de text khong vuot kho giay.
+  - `TextBox` khong auto-fit, van giu kich thuoc box co dinh de wrap/clip noi dung.
+- Them nut `Update Excel` tren ribbon Data:
+  - Nut nam canh `Import Excel` de phu hop luong dung thuc te khi file Excel thay doi du lieu.
+  - Reload lai dung file Excel va sheet da gan trong `Template.DatabaseConfig`.
+  - Sau khi reload, cap nhat lai data rows, PreviewRow, AvailableFields va giu lai LabelFields neu cot con ton tai.
+  - Nut tu disable khi chua co file/sheet Excel hop le hoac file da bi xoa/doi vi tri.
+- Tang do tin cay cho ket noi Excel -> Text/Barcode theo huong gan NiceLabel hon:
+  - `BindingExpression` dang `{Field}` va formula `FIELD("Field")` khong chi match exact/case-insensitive, ma con fallback theo ten field da normalize.
+  - Normalize field name bo qua khoang trang, gach noi, dau cau va khac biet hoa-thuong de giam vo binding khi header Excel thay doi nhe.
+  - Khi import/reload Excel, app co gang repair lai `BindingExpression`/formula ve ten cot thuc te cua workbook hien tai neu tim thay match hop ly.
+  - Truong hop nguoi dung go `Part_No` va file Excel doi thanh `Part No`, preview/in va formula builder van tiep tuc resolve dung field thay vi mat lien ket.
+- Bo sung feedback truc tiep cho ket noi Excel trong Properties:
+  - Object co `BindingExpression` gio hien them khung `Binding Preview`.
+  - Khung nay hien `Source type`, `Preview value`, `Linked fields`, `Missing fields`, `Errors`, va `Binding status`.
+  - Cung luat resolve field voi print/preview engine duoc dung de bao tinh trang lien ket, giup kiem tra nhanh object nao dang hop le va object nao dang mat field.
+  - Formula van co khung `Formula Output` rieng, con placeholder binding thong thuong gio cung co feedback ro rang hon theo workflow gan NiceLabel.
+- Bo sung tong quan `Binding Issues` o panel trai:
+  - Data Sources hien them danh sach object dang vo field hoac co loi formula theo workbook hien tai.
+  - Moi dong hien object name/type, status, missing fields va error text.
+  - Bam vao mot issue se chon ngay object tuong ung de sua trong Properties/Designer.
+  - Muc tieu la ra soat template nhanh theo kieu NiceLabel, khong can mo tung object moi biet binding nao dang hong.
+- Don dep UX properties panel:
+  - Them object summary card o dau Properties de thay nhanh object name/type/kich thuoc.
+  - Card `Content` hien them workbook/sheet dang link de nguoi dung biet object dang an theo nguon du lieu nao.
+  - `Content source` duoc dong bo lai theo object dang chon, tranh UI hien `Text` trong khi object thuc te dang bind Excel.
+  - Font mac dinh cho object moi doi sang `Arial`; danh sach font uu tien cung dua `Arial` len dau.
+  - Sua luong chon `Excel Field` trong Properties: khi doi field trong combo, object dang chon duoc bind lai ngay vao `{Field}` va canvas cap nhat theo row Excel hien tai, khong can bam lai source hoac tao object moi.
+  - Neu chuyen source sang `Excel Field` khi chua co field dang chon, app tu lay field dau tien trong danh sach label fields de bind ngay cho object.
+  - Import Excel lan dau tu dong dua cac header vao `Label fields`, nen object co the bind field ngay ma khong can vao cua so import bam `Add all` truoc.
+  - Panel `Data Sources` co them bang `Excel Rows`; click tung row se cap nhat `PreviewRow` va day du lieu vao text/barcode object dang bind tren canvas.
+- Cung co do ben save/load file thiet ke voi Excel link:
+  - `.anlabel` van luu `DatabaseConfig.FilePath` va `SheetName`.
+  - Khi mo lai template, neu file Excel lien ket van con ton tai thi app tu restore Excel data/sheet thay vi chi nho duong dan.
+  - Neu file Excel cu da mat, template van mo duoc va app bao ro link cu khong con ton tai.
+  - Luu them `LastSelectedRow` va khi mo lai template se co gang quay dung row Excel cuoi cung da dung de preview/thiet ke.
+  - Panel `Data Sources` hien them workbook/sheet va row hien tai de nguoi dung thay ngay context du lieu dang duoc restore.
+- Cung lam cay `Objects` de gan cach quan sat cua NiceLabel hon:
+  - Moi object hien ro `Name` + `Type` ngay trong danh sach thay vi chi co ten.
+  - Object dang co `BindingExpression` se hien them badge trang thai theo dung tinh trang hien tai: `Linked Excel`, `Formula linked`, hoac bao loi nhu `Missing: PartNo`, `Formula error`.
+  - Badge nay doi mau theo trang thai, giup nhin ngay object nao dang bind on dinh va object nao dang loi ma khong can bam vao tung item.
+  - Muc nay giup ra soat template nhanh hon khi co nhieu text/barcode object dang bind Excel.
+- Sua hit-test cho `Rectangle` tren designer:
+  - Vung ruot rectangle khong con bat click/chon object nua, nen text/barcode nam ben trong khung co the duoc chon truc tiep.
+  - Chi cac vung vien rectangle moi nhan hit-test de chon/keo rectangle.
+  - Visual fill/stroke cua rectangle van giu nguyen; thay doi chi ap dung cho hanh vi chon tren canvas.
+- Tang do on dinh cho print/preflight:
+  - Tao shared `PrintPreflightValidator` trong `ANLAbel.Printing` de barcode invalid, fixed QR qua suc chua, va text box overflow deu bi chan bang cung mot luong.
+  - `PrintService` tu dong chay preflight truoc khi tao visual/gui print job; neu co loi thi throw message ro rang va khong gui job loi xuong printer.
+  - `Print Preview` hien trang thai preflight ngay trong panel settings, giup thay truoc label nao chua an toan de in.
+  - Luong print tu preview gio block som va thong bao ro ly do thay vi de driver/renderer xu ly muon hon.
+  - `Print Preview` hien them danh sach `Preflight issues` theo row/object va cho bam de nhay toi label page dang loi.
+  - Sua bug giu khong on dinh driver paper trong `Print Preview`: neu khong match lai duoc `PaperName` thi khong tu dong nhay sang giay dau tien cua driver nua; uu tien match theo ten, sau do theo kich thuoc da luu, neu van khong thay thi giu nguyen khổ da save.
+  - `Print Preview` hien them trang thai match paper de biet dang dung dung driver paper, dang manual, hay dang giu khổ da save vi driver khong match.
+  - `Print Preview` co them bang `Label / Excel tracking` gom page, source row, copy, PartNo, Name, Lot, Qty; bam vao dong se nhay sang label page tuong ung.
+  - Sap xep lai `Print Preview`: bang tracking Excel/page duoc chuyen sang duoi vung preview tem ben trai, con panel setting ben phai co scroll rieng de khong bi khuất thong tin cau hinh.
+  - `Print Preview` hien them vung in driver/may in: overlay net dut tren tem preview va thong tin `PageImageableArea` gom origin + kich thuoc vung in driver.
+  - Luong in that tu dong bu `PageImageableArea.OriginWidth/OriginHeight` cua driver de giam tinh trang tem bi lech phai/xuong do WPF/driver dat goc in vao vung imageable.
+  - Calibration tool trong `Print Preview` hien ro offset/scale hien tai, co nut `Print calibration` va `Reset offset/scale`; offset/scale van luu theo printer profile de tinh chinh tung may.
+  - Muc nay giup kiem tra lo tem loi nhanh hon khi in nhieu row Excel, gan voi workflow kiem tra print truoc khi xuat job.
+- Them object `TextBox` rieng voi luat chu khong tran ra ngoai box:
+  - TextBox wrap va clip noi dung trong kich thuoc object.
+  - Text thuong van khong wrap va co the tran ngang theo noi dung.
+- Toolbar/toolbox co nut them Text, Text Box, Barcode, QR Code, Data Matrix, Line, Rectangle.
+- Nut QR Code goi dung command tao object QR Code.
+- Properties panel co phan Style hoat dong that:
+  - Chon font chu tu font he thong.
+  - Chon co chu.
+  - Bold, Italic, Underline.
+  - Canh trai/giua/phai.
+  - Mau stroke/text, mau fill, do day border.
+- Print renderer da phan biet Text va TextBox theo dung luat tran/khong tran.
+- Them zoom bang `Ctrl + con lan chuot`:
+  - Tren designer canvas, thay doi zoom nen thiet ke tem tu 25% den 400%.
+  - Tren Print Preview, scale toan bo danh sach tem preview tu 25% den 400%.
+  - Khi khong giu Ctrl, con lan chuot van cuon binh thuong.
+- Them che do ve snap 1 mm cho Line va Rectangle:
+  - Bam tool Line/Rectangle se vao che do ve, chua tao object co dinh ngay.
+  - Click hoac chuot phai tren canvas dat diem dau, diem nay duoc snap vao giao diem luoi 1 mm.
+  - Keo chuot toi diem con lai thi diem cuoi tiep tuc snap theo luoi 1 mm lien tuc.
+  - Nha chuot de hoan tat object.
+  - Bam Esc de huy che do bat diem/dang ve.
+  - Line luu diem dau va diem cuoi that, render/print theo hai diem nay.
+- Them style Outline/Fill cho Line va Rectangle:
+  - Thickness tinh bang mm.
+  - Outline style: None, Solid, Dash, Dot.
+  - Outline color dung ma mau WPF/hex.
+  - Corner radius tinh bang mm cho Rectangle/TextBox border khi render/print.
+  - Fill style: None, Solid.
+  - Background color dung ma mau WPF/hex.
+  - Canvas preview va print renderer deu ap dung cac style nay.
+- Them Delete/Undo/Redo:
+  - Xoa object dang chon bang nut Delete tren toolbar hoac phim Delete.
+  - Xoa duoc Line, Rectangle va cac object khac khi dang duoc chon.
+  - Undo bang nut Undo hoac `Ctrl+Z`.
+  - Redo bang nut Redo hoac `Ctrl+Y`.
+  - History dung snapshot template nen ap dung cho them/xoa object va chinh properties.
+- Them copy/paste object tren canvas:
+  - `Ctrl+C` copy object dang chon hoac ca group selection.
+  - `Ctrl+V` paste object/group moi, tao Id moi, day ZIndex len tren va offset 3 mm moi lan paste.
+  - Paste giu nguyen text, binding, barcode standard, line endpoint va style cua object goc.
+  - Object/group vua paste duoc select ngay de co the di chuyen tiep.
+- Viet lai logic ve shape theo huong CAD cho Line/Rectangle/Ellipse:
+  - Phim tat `L` vao lenh Line.
+  - Phim tat `R` vao lenh Rectangle.
+  - Phim tat `C` vao lenh Ellipse/Circle.
+  - Click diem dau bat vao giao diem luoi 1 mm.
+  - Keo chuot de preview va bat diem cuoi theo luoi 1 mm.
+  - Co the nhap kich thuoc bang ban phim khi dang ve:
+    - Line: nhap `20` roi Enter de ve line dai 20 mm theo huong con tro dang chi.
+    - Rectangle: nhap `30,10` roi Enter de ve khung 30 x 10 mm.
+    - Ellipse/Circle: nhap `30,10` de ve ellipse, hoac `20` de ve circle duong kinh 20 mm.
+  - Esc huy lenh dang ve.
+  - Them object `Ellipse`, canvas preview va print renderer deu ho tro.
+  - Properties panel tu loc nhom phu hop theo object:
+    - Text/TextBox hien text source va font.
+    - Line/Rectangle/Ellipse hien Outline.
+    - Rectangle/Ellipse hien Fill.
+    - Barcode/QR/Data Matrix hien Barcode standard.
+- Sua loi mo app sau khi them phim tat CAD:
+  - WPF khong ho tro `KeyGesture` mot phim chu don le nhu `L`, `R`, `C` trong `InputBindings`.
+  - Chuyen `L/R/C` sang `PreviewKeyDown` cua `MainWindow`.
+  - Bo qua phim tat khi focus dang o TextBox/ComboBox de khong pha thao tac nhap lieu.
+  - Xac nhan app mo duoc va process `ANLAbel.App` dang chay.
+- Dieu chinh lai luong ve CAD cho on dinh hon:
+  - Khong hoan tat object khi nha chuot nua.
+  - Click diem dau de bat dau lenh va tao preview object.
+  - Re chuot de preview lien tuc theo luoi.
+  - Click diem thu hai de hoan tat, hoac nhap kich thuoc roi Enter.
+  - Text command hien trang thai cu the: specify first point, specify next point, hoac size dang nhap.
+- Them chon vung va di chuyen nhom object:
+  - Keo chuot tren nen trong de tao vung chon marquee.
+  - Cac object giao voi vung chon duoc dua vao selected group.
+  - Keo mot object bat ky trong group se di chuyen ca nhom.
+  - Group move co clamp trong bien label, ap dung cho ca Line co diem dau/diem cuoi rieng.
+- Dieu chinh chon vung/thickness:
+  - Sau khi khoanh vung, canvas giu focus de nhan phim dieu huong.
+  - Phim mui ten di chuyen group 1 mm moi lan.
+  - `Shift + mui ten` di chuyen group 10 mm moi lan.
+  - Sua render Line de bounds co padding theo stroke thickness, tranh bi cat net khi tang do day line.
+- Hoan thien feedback group selection:
+  - Moi object trong group selection duoc ve overlay xanh dashed de thay ro da duoc gom.
+  - Nut Delete va phim Delete goi lenh xoa selection tren canvas.
+  - Delete xoa toan bo group neu dang co group selection, khong chi xoa object selected dau tien.
+- Sua do benh lenh in:
+  - Kiem tra printer da duoc chon truoc khi ghi XPS/print job.
+  - Dung PrintTicket mac dinh cua queue neu PrintDialog khong tra ve ticket rieng.
+  - Bọc lỗi in Current/All/Calibration bang status message thay vi de app crash.
+  - Bọc lỗi Print Preview bang MessageBox `Print failed`.
+- Sua loi Print Preview bao `The calling thread cannot access this object because a different thread owns it`:
+  - Nguyen nhan do cua so preview giu lai `PrintDialog/PrintQueue` WPF object roi dung lai luc in, trong khi object nay bi WPF gan thread.
+  - Print Preview chi luu `PrinterName` dang chon, khong giu/reuse `PrintDialog` cu.
+  - Khi bam Print, `PrintService` tao `PrintDialog/PrintQueue` moi tu ten printer ngay trong luong in hien tai.
+  - Build/test xac nhan khong con loi compile va print pipeline van PASS.
+- Sua crash Print Preview:
+  - Loi goc: `VisualPreviewHost` gan cung mot `DrawingVisual` vao nhieu parent WPF khi preview refresh/show.
+  - Chuyen Print Preview sang render tung page visual thanh `RenderTargetBitmap`/`ImageSource`.
+  - XAML preview dung `Image` thay vi gan truc tiep `Visual`.
+- Nang cap lich su in tem:
+  - Log ghi theo tung tem/label thay vi chi tong hop job.
+  - Them cot `LabelIndex`, `PartNo`, `ItemName`, `Lot`, `Quantity`, `RowData`.
+  - `RowData` luu tat ca field Excel cua dong in theo dang `Field=Value`.
+  - Ho tro ten cot pho bien: PartNo/Part No/PN, Name/ItemName/TenHang, Lot/LotNo/Batch, Qty/Quantity/SoLuong.
+- Hoan thien print history theo yeu cau thuc te:
+  - Tat ca lenh in ghi vao mot file duy nhat `%AppData%/ANLAbel/print-history.xlsx`.
+  - Them cot `LabelContent` de ghi noi dung thuc te tren tung tem sau khi resolve binding/formula theo row Excel.
+  - Moi tem in ra la mot dong log rieng, co LabelIndex, row Excel, noi dung tem va du lieu field goc.
+  - Sau khi in tu ribbon hoac Ctrl+P preview, app mo file print history de nguoi dung thay lich su in ngay.
+  - Them nut `Print History` tren ribbon Printer de mo dung file history duy nhat bat cu luc nao.
+  - Header history luon duoc dong bo lai, giup file cu cung hien dung cot `LabelContent` nam truoc `RowData`.
+  - Neu Excel dang mo/khoa `print-history.xlsx`, Print Preview se bao rieng `Print history is open` thay vi hieu nham la loi in chinh.
+- Lam lai Ctrl+P Print Preview:
+  - Preview chi hien 1 tem tai mot thoi diem.
+  - Thanh dieu huong ben duoi co Previous/Next, o nhap so thu tu tem va trang thai `Label x of n`.
+  - Ben duoi preview hien tom tat row hien tai: PartNo, Name, Lot, Qty neu co.
+  - Panel printer ben phai hien printer dang chon trong khung rieng, kich thuoc tem va nut `Select printer / properties`.
+  - Khi in tu preview, log cung ghi tung tem va du lieu row thuc te.
+- Tang do phan giai Print Preview:
+  - Preview page duoc render noi bo o 300 DPI thay vi 96 DPI.
+  - Anh preview duoc scale ve dung kich thuoc hien thi theo mm, giu net hon khi zoom/kiem tra tem.
+- Gon lai Properties/Printer profile:
+  - Phan printer profile dai ben phai duoc thay bang `Label size` nho gon va `Printer calibration` dang thu gon.
+  - Label size chinh bind vao `Template.WidthMm/HeightMm`, canvas theo dung kho tem hien tai.
+  - Printer paper W/H trong calibration dong bo nguoc lai template size khi can chinh truc tiep.
+  - `PrinterProfile` chuyen sang ObservableObject de cac thay doi printer/paper size cap nhat UI va history on dinh.
+- Chuyen setup kho in vao dung ngu canh:
+  - Bo `Label size`, `Copies`, `Copy field`, `Printer calibration` khoi Properties object ben phai.
+  - Them `Print setup` trong cua so Ctrl+P/Print Preview.
+  - Trong `Print setup` co Label W/H, Copies, Copy field va nut `Apply print setup`.
+  - Calibration trong Print Preview dang thu gon, gom DPI, Scale X/Y, Offset X/Y.
+  - Doi binding preview tu `Template` sang `LabelTemplate` de tranh trung ten WPF `Control.Template`.
+- Bo fallback kho giay hardcode trong printer setup:
+  - Danh sach `Driver paper sizes` khong duoc phu thuoc duy nhat vao `PrintCapabilities.PageMediaSizeCapability`.
+  - Neu driver may in tem khong expose du lieu day du qua WPF, phai bo sung fallback doc paper size theo API phu hop voi driver cong nghiep truoc khi chap nhan trang thai khong co khổ giay.
+  - Khong tu sinh danh sach kho giay hardcode cua phan mem cho workflow chinh.
+- Them chon huong in trong printer setup:
+  - Cua so setup may in co them `Portrait` va `Landscape`.
+  - Lua chon nay cap nhat `Template.Orientation`, kich thuoc label theo huong chon, va luu `PrinterProfile.PaperName`.
+  - Khi mo `PrintDialog` va khi gui job in, `PrintService` ap lai `PageOrientation` va co gang match dung `PageMediaSize` cua driver theo ten/kich thuoc giay da luu.
+- Nang cap `Print setup` theo huong gan workflow NiceLabel cho may in tem:
+  - Bo sung `Printer settings source`: `Label` hoac `Driver`.
+  - Bo sung `Page size source`: `Driver automatic` hoac `Manual`.
+  - Bo sung danh sach `Driver paper` theo may in dang chon ngay trong Print Preview.
+  - Bo sung `Orientation` ngay trong Print Preview, khong phai quay lai man hinh chinh de doi.
+  - Them nut `Label printer setup...` rieng voi nut `Driver properties...` de tach ro luong setup nhan/giay voi luong mo driver Windows.
+  - `Copies` va `Copy field` trong Print Preview da anh huong that den preview page count va lenh in.
+- Mo rong them nhom media handling theo huong NiceLabel:
+  - Bo sung `Media type`: `Gap`, `BlackMark`, `Continuous`, `Notch`.
+  - Bo sung `Gap mm`.
+  - Bo sung `Feed direction`.
+  - Bo sung `Printable margin mm`.
+  - Bo sung `Rotate output 180°`.
+  - Preview/in da su dung `Rotate output 180°` trong render pipeline.
+  - Preview/in da su dung `Printable margin mm` de ve va clip `printable area`.
+  - Calibration preview hien them `Media`, `Gap`, va `Rotated 180` de nguoi dung doi chieu nhanh khi test may.
+- Bo sung fallback doc khổ giay theo driver cong nghiep:
+  - Ngoai `PrintCapabilities.PageMediaSizeCapability`, app goi them Win32 spooler `DeviceCapabilitiesW` de doc `paper names` va `paper sizes`.
+  - Huong nay uu tien phu hop cho nhieu driver may in tem nhan cong nghiep hon so voi chi dung WPF capabilities.
+  - Da sua loi startup do buffer `DC_PAPERSIZE` dung sai kieu du lieu; app mo lai on dinh sau khi doi sang layout phu hop voi Win32.
+- Don dep Properties panel:
+  - Bo tab placeholder `Source / Barcode / Position / General` vi chua co hanh vi that va gay nhieu.
+  - Khi chua chon object, chi hien `No object selected`; cac field X/Y/Width/Height bi an han.
+- Sap xep lai workspace/module chinh:
+  - Menu tren cung chia lai theo nhom chuyen nghiep hon: File, Edit, Data, View, Print, Insert.
+  - Ribbon tren cung bo bot nut ve object trung lap; tool ve nam chinh trong toolbox ben trai, ribbon giu File/Edit/Data/Print/View/Zoom.
+  - Toolbox/Data ben trai, Properties ben phai va Excel preview ben duoi co header rieng va nut dong `x`.
+  - Menu `View` co checkbox mo/tat lai Toolbox/Data, Properties, Excel preview va lenh `Restore workspace`.
+  - Cac panel trai/phai/duoi co `GridSplitter` de keo resize truc tiep.
+  - Khi tat panel, cot/hang cua panel thu ve 0 de khong de lai khoang trong du thua tren designer.
+- Test runner:
+  - File test print log doi sang ten unique de tranh bi khoa file khi Excel/app dang giu file cu.
+- Verify:
+  - `dotnet build ANLAbel.slnx` thanh cong.
+  - `dotnet run --project src/ANLAbel.Tests/ANLAbel.Tests.csproj` tat ca test PASS.
+  - `dotnet build ANLAbel.slnx -p:UseSharedCompilation=false -nodeReuse:false` thanh cong sau khi sua printer setup.
+  - Chay `src\ANLAbel.Tests\bin\Debug\net8.0-windows\ANLAbel.Tests.exe` tat ca test PASS.
+  - Mo `src\ANLAbel.App\bin\Debug\net8.0-windows\ANLAbel.App.exe`, xac nhan app chay len voi title `ANLAbel - Label Designer v0.021`.
+  - Sau khi them `Binding Preview` cho Excel/Text/Barcode, build/test van PASS va app van mo duoc binh thuong.
+  - Sau khi them `Binding Issues` o panel trai, build/test van PASS va app van mo duoc binh thuong.
+  - Sau khi them `PrintPreflightValidator` va preflight status trong Print Preview, build/test van PASS va app van mo duoc binh thuong.
+  - Sau khi them danh sach `Preflight issues` va jump-to-page trong Print Preview, build/test van PASS va app van mo duoc binh thuong.
+  - Sau khi don dep Properties va them auto-restore Excel link khi mo template, build/test van PASS va app van mo duoc binh thuong.
+  - Sau khi them restore `LastSelectedRow` va hien row context trong `Data Sources`, build/test van PASS va app van mo duoc binh thuong.
+  - Sau khi them overlay vung in driver, thong tin imageable area, bu origin driver va nut calibration/reset trong Print Preview, `dotnet build ANLAbel.slnx -p:UseSharedCompilation=false -nodeReuse:false` thanh cong.
+  - Chay `src\ANLAbel.Tests\bin\Debug\net8.0-windows\ANLAbel.Tests.exe` tat ca test PASS sau thay doi print area/calibration.
+  - Mo app debug va ban publish, xac nhan title `ANLAbel - Label Designer v0.026`.
+  - Publish Release vao `dist\ANLAbel` thanh cong cho version `0.026`.
+  - Sau khi lam lai print pipeline de template design la nguon kich thuoc duy nhat:
+    - Preview/print dung `Template.WidthMm/HeightMm`, khong dung size cu trong `PrinterProfile` de render tem.
+    - Print ticket chi chon driver paper neu kich thuoc khop template; neu khong thi dung custom page size theo template.
+    - Bo bu am `PageImageableArea` mac dinh; driver imageable area chi de hien thi/canh bao, con chinh lech thuc te dung calibration offset/scale.
+    - Bo clip theo printable margin trong visual in that de noi dung sat mep thiet ke khong bi mat; margin chi la thong tin setup/canh bao.
+    - Text trong print renderer canh doc/ngang gan voi designer hon, tranh lech chu trong tem nho.
+  - Them test `print preview follows design label size` va `print renderer keeps edge content`.
+  - `dotnet build ANLAbel.slnx -p:UseSharedCompilation=false -nodeReuse:false` thanh cong cho version `0.027`.
+  - Chay `src\ANLAbel.Tests\bin\Debug\net8.0-windows\ANLAbel.Tests.exe` tat ca test PASS cho version `0.027`.
+  - Sau khi tiep tuc ra soat mismatch designer/print, print renderer cho barcode dung `LabelObject.QrDpi` giong designer, khong lay DPI driver lam doi rule render barcode ngoai y muon.
+  - Them test `print barcode uses object dpi` de khoa luong nay.
+  - Version hien thi duoc tang len `0.028` cho thay doi print alignment tiep theo.
+  - Bo sung preflight de tranh case designer thay noi dung ngoai mep tem nhung print renderer cat theo kho tem:
+    - Object visible nam vuot `Template.WidthMm/HeightMm` bi chan truoc khi in.
+    - Text thuong sau khi resolve Excel theo tung row neu vuot kho tem se bi chan truoc khi in.
+    - Thong bao preflight noi ro can move object, giam font, rut ngan data hoac dung Text Box.
+  - Them test `print preflight blocks object outside label` va `print preflight blocks text outside label`.
+  - Version hien thi duoc tang len `0.029` cho thay doi preflight chong in bi clip.
+  - Sua dut diem luong ngang/doc cua print:
+    - Print ticket khong con tin vao `Template.Orientation` cu neu no lech voi kich thuoc thiet ke.
+    - `PageOrientation` duoc tinh truc tiep tu `Template.WidthMm/HeightMm`: width >= height la Landscape, nguoc lai la Portrait.
+    - Driver paper match phai dung dung chieu width/height, khong con match bang min/max vi cach do co the lay kho giay doc cho tem ngang.
+    - Khi tao template moi hoac chon paper tu driver, app dong bo `Template.Orientation` theo kich thuoc thuc te cua tem.
+    - Them `LabelGeometry` de dung chung rule orient size, tranh moi noi swap ngang/doc mot kieu.
+  - Them test `label orientation follows design dimensions`.
+  - `dotnet build ANLAbel.slnx -p:UseSharedCompilation=false -nodeReuse:false` thanh cong cho version `0.032`.
+  - Chay `src\ANLAbel.Tests\bin\Debug\net8.0-windows\ANLAbel.Tests.exe` tat ca test PASS cho version `0.032`.
+  - Bo sung chuan hoa driver media size cho truong hop driver tra paper theo chieu doc nhung tem thiet ke dang ngang:
+    - Neu driver co paper cung kich thuoc nhung bi dao width/height, app giu driver media name nhung tao `PageMediaSize` theo dung width/height cua thiet ke.
+    - Cach nay tranh viec tem ngang 100x50 bi gui thanh paper doc 50x100 va lam mat chu.
+  - Mo rong test `label orientation follows design dimensions` de kiem tra paper driver bi dao chieu van normalize ve landscape design.
+   - Version hien thi duoc tang len `0.033` cho thay doi driver media size orientation.
+   - Sua dut diem chieu in bi xoay tren may in tem cong nghiep:
+     - `PrintService.ResolvePageOrientation()` gio luon tra ve `PageOrientation.Portrait` cho may in tem nhan cong nghiep.
+     - Nguyen nhan: khi label la landscape (width > height), code cu set `PageOrientation.Landscape` lam driver xoay noi dung 90°, tem in ra bi doc.
+     - Kich thuoc giay chinh xac van duoc truyen qua `PageMediaSize`, khong can page orientation thay doi.
+     - Cap nhat test `label orientation follows design dimensions` de dung voi hanh vi moi.
+   - Bo sung xoay object (Rotation) trong designer va print:
+     - `LabelDesignerCanvas` ap dung `RenderTransform` voi `RotateTransform` theo `LabelObject.Rotation` (0°, 90°, 180°, 270°).
+     - `LabelVisualRenderer.DrawObject()` ap dung `RotateTransform` trong print pipeline, centered on object.
+     - Properties panel co phan `Transform` voi ComboBox chon goc xoay 0°/90°/180°/270°.
+   - `dotnet build ANLAbel.slnx -p:UseSharedCompilation=false -nodeReuse:false` thanh cong cho version `0.034` (0 warning, 0 error).
+   - Chay `src\ANLAbel.Tests\bin\Debug\net8.0-windows\ANLAbel.Tests.exe` tat ca 17 test PASS cho version `0.034`.
+   - Sua loi in tem bi mo, bi cat con mot phan noi dung va bi xoay doc tren may in tem:
+     - GDI print pipeline dat `Graphics.PageUnit = Pixel` va ve vao rectangle tinh theo DPI thiet bi, khong con dua pixel bitmap vao don vi 1/100 inch cua GDI.
+     - Bitmap print duoc render theo DPI X/Y thuc te cua driver va clone khoi stream PNG truoc khi gui xuong printer.
+     - Driver paper size chi match khi width/height cung chieu voi thiet ke tem; khong match kho giay bi dao chieu vi se lam driver xoay output 90 do.
+     - Giu `Landscape = false`; kich thuoc tem ngang/doc do width/height thiet ke quyet dinh, phu hop workflow may in tem cong nghiep.
+   - Them test khoa hoi quy cho driver paper match cung chieu va rectangle pixel theo DPI may in.
+   - Version hien thi va assembly duoc dong bo len `0.037`.
+   - Quay lai pipeline in vector cho ban `0.038` vi huong GDI bitmap lam tem in bi mo tren may in nhiet:
+     - Bo `System.Drawing.Printing.PrintDocument`, `RenderTargetBitmap`, PNG trung gian va `Graphics.DrawImage` khoi lenh in that.
+     - `PrintService` dung WPF `DocumentPaginator` + `PrintDialog.PrintDocument` de gui visual theo dang vector xuong driver.
+     - Van ep `PageMediaSize` bang dung width/height thiet ke tem va `PageOrientation.Portrait` de tranh driver xoay tem ngang thanh doc.
+     - Calibration print cung dung chung pipeline vector, khong con raster toan bo tem thanh anh bitmap.
+     - Version hien thi va assembly duoc dong bo len `0.038`.
+
+### Phien ban 0.040 - Barcode text, auto-grow, compact UI, window fixes
+- Sua loi Printer Setup dialog hien 2 lan khi mo app:
+  - Bo `ShowPrinterSetupDialog()` trong `MainWindow_Loaded`; chi hien khi user bam nut `Printer Setup` tren ribbon.
+- Sua loi window bi khuut title bar tren may man hinh nho/DPI cao:
+  - `MainWindow_Loaded` clamp window size vao `SystemParameters.WorkArea`.
+  - `Width/Height` toi da bang kich thuoc man hinh thuc te, tru taskbar.
+- Sua loi Print Preview nhay ra app rieng tren taskbar:
+  - `PrintPreviewWindow` them `ShowInTaskbar="False"`.
+  - Constructor clamp kich thuoc cua so vao work area.
+- Them tinh nang barcode noi dung text (ShowBarcodeText):
+  - `LabelObject` them `ShowBarcodeText` (mac dinh: true) va `BarcodeTextFontSizePt` (mac dinh: 7pt).
+  - `LabelVisualRenderer.DrawBarcodeText()` ve text centered duoi barcode.
+  - 1D barcodes (vector): reserve textHeight tu barcode height, ve text ben duoi.
+  - 2D codes (QR, DataMatrix): scale barcode nho hon, text ben duoi.
+  - Properties panel co checkbox `Show text` + TextBox font size cho barcode.
+- Auto-grow barcode width khi noi dung dai:
+  - Vector renderer tinh `requiredWidthDip` tu `WidthModules * moduleWidthDip`.
+  - Neu content dai hon container, tu dong mo rong `rect.Width` de barcode khong bi compress.
+  - Dam bao in ra luon doc duoc, khong bi "squished".
+- Compact Properties panel UI/UX:
+  - Giam padding: 7→5, 9→6.
+  - Giam margin: `0,0,0,6` → `0,0,0,3`.
+  - Giam fontSize header: 13→12.
+  - Giam fontSize labels: them `FontSize="11"` cho labels.
+  - Giam MinHeight TextBox: 30→26.
+  - Giam spacing giua ComboBox/TextBox (margin bottom: 8→5).
+  - Tiet kiem ~30% khong gian doc, chua cho tinh nang sau nay.
+- Version hien thi va assembly duoc dong bo len `0.040`.
+- `dotnet build ANLAbel.slnx --nologo -v q` thanh cong (0 warning, 0 error).
+
+### Quy tac lam viec tiep theo
+- Sau moi phan hoan thanh, cap nhat outline nay voi noi dung da lam va cach verify.
+- Sau khi build/test xong, tu dong mo app de test neu thay doi lien quan UI hoac workflow nguoi dung.
+
+### Phien ban 0.058 - Designer stability va nen Data Source Manager
+
+- Loai bo mutation geometry trong render/PreviewRow cua designer; text auto-fit chi con la visual.
+- Sua matrix square sizing theo property nguoi dung vua doi va giu tam cho chieu app tu dieu chinh.
+- Giam snap 3 mm xuong 1 mm, Alt tam tat snap, clamp drag du bon canh.
+- Lost mouse capture/Esc khoi phuc ca group drag de tranh object teleport.
+- Excel async co cancel, timeout UNC/network 30 giay va `FileShare.ReadWrite`; re-link khong doc workbook tren UI thread.
+- Them nen `DataSource`/`DataSourceRegistry`, `DataSourceId`, `KeyValue`; UI manager va watcher lam o dot tiep.
+- Them regression test geometry khi doi preview row, cancel Excel va registry CRUD.
+
+### Phien ban 0.061 - Designer interaction controls
+
+- Them toggle `Snap objects` tren ribbon va context menu cua canvas; Alt van tam bo snap trong luc keo.
+- Luu preference snap rieng theo may tai `%LocalAppData%\ANLAbel\designer-preferences.json`, khong ghi vao template.
+- Keyboard nudge hien X/Y moi hoac so object da move tren status bar.
+- Them xUnit cho round-trip preference va fallback an toan khi JSON bi hong.
+
+### Phien ban 0.062 - Excel reliability TC7
+
+- Them `ExcelDataReadException` voi ma loi file mat, workbook hong, sheet mat, header row sai.
+- Missing-sheet message liet ke cac sheet hien co; workbook hong co message ro rang thay vi exception thu vien kho hieu.
+- Them 6 xUnit cho missing/corrupt/renamed sheet/header trung-rong/file dang mo/header ngoai vung.
+
+### Phien ban 0.063 - Print unit round-trip reliability
+
+- Khoa round-trip mm/DIP va mm/printer dots tai 203/300/600 DPI, sai so toi da 0.05 mm.
+- Fail-fast neu DPI bang 0 hoac am de chan print plan vo nghia tu som.
+
+### Phien ban 0.064 - Row Tracking Key
+
+- Them ComboBox chon KeyField trong Data Sources; option rong de tracking theo row index.
+- Luu KeyValue cua row dang chon va khoi phuc dung ban ghi sau refresh du row bi chen/xoa.
+- Them regression test chen row phia tren `PN-200`, refresh van giu `PN-200`.
+
+### Text / TextBox industrial contract va NiceLabel parity baseline (0.193)
+
+> CONTRACT LOCK: day la hanh vi da duoc nguoi dung chot. Cac task khong yeu cau ro thay doi Text/TextBox khong duoc refactor, doi default, gom logic hoac sua incidental phan nay. Guardrail cho cac lan Codex sau nam trong `AGENTS.md`; moi thay doi contract duoc phep phai cap nhat plan, research va regression trong cung change.
+
+#### Muc tieu san pham
+
+- `Text` va `TextBox` la hai cong cu co muc dich khac nhau, khong phai hai bien the cua cung mot che do.
+- `Text` la content-owned: noi dung chay tu do theo metric font; selection frame duoc AutoFit theo noi dung. Width/Height cu trong file khong duoc bien `Text` thanh mot field co wrap/clip.
+- **Text frame-fit compress (explicit refinement, NiceLabel-aware):** NiceLabel `Text` khong cho sua Width/Height bang tay (size theo font; co `Font Scaling` style). ANLAbel cho phep keo vien `Text`: (1) khoa selection bang `TextSizing=FixedFrame` de AutoFit khong bung frame lai, (2) glyph compress vao frame qua scale ngang/doc (cho phep bien dang) tren `CreateTextLayout`/`DrawTextLayout` dung chung designer + print. Van khong phai TextBox ownership: `ShouldConstrainToBox(Text)` luon `false`, khong wrap-as-field, khong Error block chi vi selection hep. `AutoFit` van dung cho Text moi / content-owned cho den khi user keo vien.
+- `TextBox` la frame-owned tuyet doi: nguoi thiet ke keo/nhap ca Width va Height. Noi dung chi reflow/fit/clip trong frame va khong bao gio duoc tu thay doi kich thuoc object.
+- Designer, preview, preflight va print phai dung cung mot layout contract; khong chap nhan truong hop canvas dung nhung ban in sai.
+
+#### Invariant bat buoc
+
+| Object | Frame owner | Wrap theo Width | Clip tai frame | Overflow production |
+| --- | --- | --- | --- | --- |
+| Text | Content | Khong | Khong | Chi kiem tra vuot kho tem |
+| TextBox | User | Co, theo grapheme/word | Luon co | Error/Ignore excessive/Ellipsis extension; khong co AllowOverflow |
+
+- `ShouldConstrainToBox(Text)` luon `false`, ke ca file cu co `TextSizing=FixedFrame/ShrinkFont/ScaleWidth`.
+- `ShouldConstrainToBox(TextBox)` luon `true`, ke ca file cu co `TextOverflow=AllowOverflow`.
+- `AllowOverflow` duoc giu trong enum chi de doc file cu; voi TextBox runtime phai fail-closed thanh `Error`.
+- `AutoFit` trong TextBox file cu duoc normalize thanh `FixedFrame`; Text duoc normalize ve `AutoFit + AllowOverflow` de model the hien dung y nghia object.
+- ShrinkFont va ScaleWidth chi thay doi glyph layout ben trong; ca hai khong duoc mutate Width/Height cua TextBox.
+
+#### Layout TextBox
+
+- Khung mac dinh phai compact va phu thuoc kho tem: toi da 32 x 6 mm, inset theo 4% canh ngan (clamp 0.5-2 mm), va luon nam tron trong label. Font 9 pt, vertical Center, padding compact 0.2 mm bon canh, khong ve outline line.
+- Noi dung khoi tao chi la `Text Box`, khong dung doan huong dan dai lam object vua tao overflow va chiem dien tich thiet ke.
+- Muc tieu dien tich: tren frame 20 x 6 mm, content rectangle mac dinh phai dat it nhat 90% dien tich frame. Properties co preset Tight 0 / Compact 0.2 / Comfort 1 de doi nhanh theo kich thuoc tem.
+- Tay nam selection giu hit target 10 DIP de de keo nhung marker chi 5 DIP, tranh che kin chu tren object thap; marker chi la designer chrome va khong tham gia print geometry.
+- Content width = frame width - left/right padding; content height = frame height - top/bottom padding.
+- Wrap theo Unicode grapheme, ton trong newline; mot grapheme rong hon content width van phai danh dau overflow ngang.
+- Height overflow tinh tu glyph metrics/line box thuc, khong uoc luong bang so ky tu.
+- Keo resize Width/Height phai hoat dong voi TextBox. Resize width reflow ngay; resize height thay doi so dong nhin thay. Sua noi dung hay doi PreviewRow tuyet doi khong duoc doi frame.
+- Vong doi resize chi commit/cancel qua `Thumb.DragCompleted(Canceled)`. `LostMouseCapture` xay ra ca khi nha chuot binh thuong, vi vay khong duoc dung su kien nay de restore snapshot; neu dung se gay loi frame rong ra trong luc keo roi thu lai khi tha.
+- `Error`: canvas/preview clip de bao ve output, hien canh bao va preflight block print.
+- `Clip`: mapping cua NiceLabel `Ignore excessive content`; clip/discard phan du co chu dich, preflight khong block va UI phai canh bao mat du lieu.
+- `Ellipsis`: gioi han so dong theo height, dong cuoi hien dau ellipsis, preflight khong block.
+- `ShrinkFont`: ten enum compatibility cho NiceLabel fit-by-font-size; tim font lon nhat trong min/max cau hinh, co the tang hoac giam, khong mutate authored font.
+- `ScaleWidth`: giu font size/line height, scale ngang trong min/max cau hinh (co the co hoac gian), theo anchor Left/Center/Right.
+- Nghien cuu nguon, ma tran parity va gap nang cao duoc luu tai `docs/NICELABEL_TEXTBOX_RESEARCH.md`.
+
+#### Properties panel
+
+- Summary card co icon dung loai object (Text, TextBox, Barcode, QR, shape, image) de nhan dien nhanh.
+- Text va TextBox dung chung nhom typography; phan frame/overflow/padding chi hien cho TextBox.
+- Callout noi ro ngay trong panel:
+  - Text: free-flowing, dung TextBox neu can gioi han vung in.
+  - TextBox: fixed frame, wrap, khong bao gio in ra ngoai object.
+- Bo `AutoFit`, `AdjustHeight` va `AllowOverflow` khoi lua chon TextBox; label UI dung ngon ngu theo tac vu: `Wrap in fixed frame`, `Reduce font size to fit`, `Compress width to fit`, `Block print and warn`, `Clip excess content`, `End with ellipsis`.
+- Cac tuy chon it dung/ky thuat phai nam sau nhom chinh hoac trong Advanced de panel ngan, de scan.
+- Figma mockup phai dung icon SVG/asset tu codebase, auto-layout, section ro rang va validate screenshot rieng cho summary, content, typography va TextBox frame.
+
+#### Compatibility va verification gates
+
+- Save/load/clone/scene identity van mang du TextSizing/TextOverflow/padding de khong lam mat du lieu file cu.
+- File cu co `Text + FixedFrame` phai render nhu Text tu do; file cu co `TextBox + AllowOverflow` phai clip va block khi overflow.
+- Regression tests bat buoc:
+  - Text khong bi constrained boi sizing flag cu.
+  - TextBox khong the AllowOverflow.
+  - TextBox khong doi Width/Height khi sua noi dung.
+  - Selection handle keo doi duoc ca Width/Height; resize width lam doi so dong wrap va host frame khop kich thuoc model.
+  - Normal mouse-capture release khong phat `ResizeCanceled`; regression UI Automation phai do Width truoc/trong/sau thao tac keo that va xac nhan kich thuoc sau 1 giay van bang kich thuoc luc tha chuot.
+  - Doi PreviewRow khong mutate frame TextBox.
+  - TextBox moi tren tem 20 x 8 mm nam tron trong tem, khong overflow voi placeholder, va content area dat it nhat 90% frame.
+  - Overflow Error/Clip/Ellipsis, ShrinkFont, ScaleWidth dung cung ket qua o designer/preview/print/preflight.
+  - Text shrink-frame: frame nho hon natural ink → HorizontalScale/VerticalScale &lt; 1 va ink nam trong authored frame; TextBox ScaleWidth/ShrinkFont khong bi bat cho Text.
+  - XAML load/build thanh cong; manual smoke test voi Text va TextBox dat sat object ke ben de xac nhan glyph TextBox khong de len object do.
+
+### GS1 FNC1 fixed-length guard (0.194)
+
+- Hoan tat software slice tiep theo trong execution plan ma khong can may in that: `BarcodeApplicationContract` nay nhan dien dung series trade-measure co do dai co dinh `31xx` den `36xx` (6 chu so value) va AI `7003` (expiry date/time `YYMMDDhhmm`).
+- AI `7003` khong con bi xem la variable-length; khi theo sau boi AI khac, normalized payload khong duoc chen GS/FNC1 sai vi tri.
+- Sai dinh dang measure, ngay, gio hoac phut fail-closed truoc renderer/preflight. Regression bao gom chuoi fixed measure + `7003` + lot va cac vector gia tri hop le/khong hop le.
+- Van con open: full GS1 AI registry su dung Barcode Syntax Resource, vector FNC1 toan bo AI, barcode verifier/grade va thiet bi Zebra/TSC/Godex that. Khong duoc goi phan registry subset nay la full GS1 certification.
+
+### Image alpha va 1-bpp raster fixture (0.195)
+
+- Bo sung regression byte-level cho `ImageRasterizer`: alpha trong suot va nua trong suot duoc composite tren nen tem trang truoc khi threshold, tranh thanh block den khi in nhiet.
+- Fixture Bayer 4 x 4 voi gray 128 xac nhan `MonochromeOrderedDither` tao dung 8/16 pixel den, trong khi `MonochromeThreshold` khong tu y thay doi thanh dither. Raster app-owned chi chua den/trang va deterministic.
+- Day la software parity cho alpha va 1-bpp. Color profile, driver-managed dither, byte raster Zebra/TSC/Godex va physical-label/verifier van can driver, may in va evidence that.
+
+### CSV data source compatibility slice (0.196)
+
+- `ExcelDataService` giu API va behavior workbook cu, dong thoi nhan `.csv` UTF-8 qua pseudo-sheet co ten on dinh `CSV`. Import, refresh, relink, header-row picker va binding hien co dung chung luong nay.
+- CSV parser local ho tro delimiter comma/semicolon/tab, field quote `"..."`, escaped quote `""`, UTF-8 BOM va FileShare.ReadWrite; CSV chi co mot pseudo-sheet nen ten sheet sai fail-closed.
+- Regression bao gom UTF-8, quoted comma, semicolon delimiter, preview va load. ODBC/SQL, streaming-page source va typed connector/schema da chuyen sang roadmap R4 va van can thiet ke domain rieng.
+
+### GS1 country-code fixed-length guard (0.197)
+
+- Mo rong GS1 production subset voi AI `422`, `424`, `425`, `426`: validate country-code numeric co do dai co dinh 3/6 va khong chen GS/FNC1 giua cac element string fixed-length lien nhau.
+- Regression khoa ca valid composite `422 + 425 + lot` va invalid digit/length. Day la sua separator correctness trong subset, khong phai full GS1 registry/certification.
+
+### Document envelope v2 va unknown-extension preservation (0.198)
+
+- `.anlabel` moi ghi `schemaVersion: 2`; file envelope v1 va raw legacy template van doc duoc theo migration path cu. Schema tuong lai van fail-closed va khong bi overwrite.
+- `LabelTemplate` giu lai unknown JSON member qua `[JsonExtensionData]`; metadata extension trong template v1 khong bi app cu im lang xoa khi mo va luu lai o v2.
+- Regression khoa v1 -> v2 round trip voi object extension co nested value. Policy nay ap dung cho extension o template payload; schema envelope moi cua future version van fail-closed de tranh danh roi semantics ma app khong hieu.
+- Extension fingerprint da di vao immutable `DocumentSnapshot` va document/scene identity theo canonical JSON order; hai template khac extension metadata khong con dung chung audit/cache identity.
+
+### Scene compiler line safety/parity (0.199)
+
+- Scene compiler chap nhan line ngang/doc co endpoint tuong minh, thay vi ep `Width` va `Height` deu duong nhu shape. Line zero-length hoac endpoint khong finite fail-closed.
+- Object type enum khong duoc biet cung fail-closed truoc khi tao compiled node. Regression bao gom horizontal, vertical, degenerate line va unknown type.
+
+### Typed data connector foundation (0.200)
+
+- Them Core contract cho connector, schema typed, record immutable, page/continuation va cancellation. Contract khong mang `DataRow`, WPF hay secret de co the dung lai cho CSV/Excel/database sau nay.
+- `DataTableDataConnector` la compatibility adapter read-only; `MainViewModel` publish typed connector sau import Excel/CSV trong khi `DataView` cu van giu cho UI/binding. New/Unlink xoa connector cu cung data cu.
+- Regression cover schema type, paging, cancellation va CSV -> ViewModel -> typed page. ODBC/SQL credentials, transform lineage, data workspace UI van la cac slice R4 tiep theo.
+- Typed record nay reuse thang `BindingExpressionEvaluator` va Formula AST co san, nen transform Formula/field normalize cho connector moi khong bi drift so voi object binding hien tai.
+
+### Immutable connector snapshot va GS1 registry boundary (0.201)
+
+- `DataTableDataConnector` nay capture schema va gia tri record thanh immutable snapshot ngay khi import. UI co the tiep tuc thay doi `DataTable` de preview ma page dung cho binding/in van determinstic, khong ro ri `DataRow` mutable.
+- GS1 subset nay co version `ANL-industrial-subset-2026.08` va fail-closed voi AI chua co dinh nghia thay vi doan fixed/variable length va chen FNC1 sai. AI 10/21 hop le duoc sua ket thuc validation dung, khong roi xuong nhanh unknown registry.
+- Regression cover mutate source table sau khi tao connector va AI chua dang ky. Full GS1 Barcode Syntax Resource registry van la hang muc con mo; subset versioned khong phai chung nhan GS1 hoan chinh.
+
+### Typed transform va lineage (0.202)
+
+- Them `DataTransformPipeline` thuần Core cho Formula AST tren `DataRecord` immutable. Transform co the tham chieu transform khac du khai bao nguoc thu tu; pipeline topo-sort truoc khi evaluate.
+- Ket qua mang lineage input-field -> output-field de Data Workspace/print audit co the giai thich gia tri duoc tao ra tu dau. Duplicate output, formula sai va dependency cycle fail-closed, khong tao gia tri in order-dependent.
+- Regression cover dependency reorder, lineage va cycle. Variable prompt/database/counter, transform UI va persist workflow van la slice R4 tiep theo.
+
+### CSV logical-record va invalid-data gate (0.203)
+
+- CSV delimiter nay duoc detect tren record logic dau tien, khong phai physical `ReadLine`, nen header co quoted field xuong dong van dung comma/semicolon/tab.
+- Quote khong dong trong header/data fail-closed qua `ExcelDataReadError.InvalidData`, co message va path ro rang thay vi im lang materialize row loi de binding/in.
+- Application regression cover quoted multiline header va malformed CSV. Streaming connector/lazy large file van la hang muc R4 sau do.
+
+### GS1 data-driven boundary registry (0.205)
+
+- Them `Gs1AiRegistry` versioned: catalog pattern AI nhu `31xx`..`36xx`, `9x` quyet dinh fixed/variable element-string boundary o mot noi duy nhat. Normalizer va validation dung chung catalog nay.
+- AI khong co trong catalog bi reject truoc validation; khong con danh sach delimiter rieng co the drift voi validation. Unit cover fixed family, variable internal family va unknown AI.
+- Catalog hien van la industrial subset co chu y, chua phai import/full sync 542 AI tu GS1 Barcode Syntax Resource.
+
+### GS1 pre-defined-length correction (0.206)
+
+- Doi chieu GS1 DataMatrix guideline: fixed data length khong dong nghia pre-defined length. Chi family 00/01/02, 11-17, 31-36 va 41 khong can separator khi con element sau.
+- `Gs1AiRegistry` nay luu boundary `PredefinedLength`/`SeparatorRequired`; 422/424/425/426 va 7003 van validate fixed data length nhung chen GS/FNC1 dung khi theo sau boi AI khac. Regression da sua cho composite vectors nay.
+- Day la correction an toan cua v0.194/v0.197, dua normalizer ve dung huong dan GS1 thay vi assumption fixed-length cu.
+
+### Official GS1 offline registry bundle (0.207)
+
+- Bundle gzip JSON-LD chinh thuc GS1 offline trong Core, parse provenance version/last-modified/SHA-256 va hon 500 AI. Runtime fallback dung regex + separator flag cua source khi AI nam ngoai curated industrial subset.
+- Regression khoa parser snapshot, bundle offline va AI `253` ngoai subset co normalize/FNC1 dung. Check-digit/association rule dac thu van chi duoc nang dan bang semantic validator, khong tu nhan barcode certification.
+
+### Transform persistence va document identity (0.208)
+
+- `LabelTemplate` nay persist DataTransform definitions; fingerprint deterministic cua transform duoc dua vao `DocumentSnapshot`/document hash. Thay doi transform vi vay khong the dung lai preview/print/audit identity cu.
+- Regression cover fingerprint stable khi cung config va thay doi khi Formula thay doi. UI Data Workspace va wiring transform vao preview/dispatch la buoc R4 ke tiep.
+
+### Transform preview wiring (0.209)
+
+- `MainViewModel` nay evaluate transform persisted khi tao PreviewRow; binding va print row dung chung transformed values. Formula sai publish `DataTransformError` thay vi silently materialize derived data sai.
+- Application regression cover CSV import + transform ra field `PrintName` trong PreviewRow. Data Workspace de author transform va preflight block diagnostic la buoc UX tiep theo.
+
+### Transform dispatch guard (0.210)
+
+- Quick Print Current Row fail-closed khi `DataTransformError` co gia tri; khong dispatch gia tri raw sau khi Formula transform da fail.
+- App build Debug zero warning/error. All-row aggregate transform diagnostic va Data Workspace la buoc tiep theo.
+
+### Batch transform dispatch guard (0.211)
+
+- Print All Rows evaluate transform tung row va block ca batch neu bat ky row nao fail; khong de row hop le cuoi cung xoa diagnostic cua row loi truoc do.
+- Full application regression pass sau gate nay. Data Workspace authoring/diagnostics la next product slice.
+
+### Release version normalization (0.211)
+
+- `eng/Version.props` la nguon public version duy nhat. App assembly/file/info,
+  title/channel, Help, Commercial/Trial installer va package scripts phai derive
+  tu cung snapshot `0.211`; regression `release metadata stays synchronized`
+  khoa drift.
+- Hardware, driver, installer signing/install, display visual va user testing
+  khong co trong may hien tai duoc ghi la `deferred external evidence`; khong
+  dung de chan software checkpoint va khong duoc suy dien thanh pass.
+- Quy trinh va gate: `docs/VERSIONING.md`.
+
+### Central release projection command
+
+- `scripts/Set-ANLAbelReleaseVersion.ps1` is the standard bump command. It
+  updates canonical `eng/Version.props`, app display strings and both public
+  installer projections as one required operation; the release regression then
+  verifies compiled/source metadata and current documentation projections.
+
+### Data Workspace draft transforms (0.212)
+
+- Data Workspace dung draft rieng va `DataTransformPipeline` cho sample/lineage;
+  Apply moi thay collection transform cua template theo mot lan atomic. Duplicate,
+  parse va cycle khong co raw fallback va khong partial apply.
+- Version public bump `0.212` qua `eng/Version.props`. Hardware/user/install gates
+  tiep tuc la `deferred external evidence` theo `docs/VERSIONING.md`.
+
+### Local document Workflow host (0.213)
+
+- Saved documents now expose a modeless local Workflow window. The Core state
+  graph fails closed, while a path-safe `.workflow.jsonl` sidecar keeps an
+  append-only integrity chain separate from print job history.
+- A changed document hash starts a Draft revision and a corrupt audit tail blocks
+  further transitions. The host deliberately has no Print, queue or unattended
+  dispatch action. Workflow transition/audit and 1024 x 600 WPF Automation-tree
+  regressions pass; physical and operator-review evidence remains deferred under
+  `docs/VERSIONING.md`.
+
+### File-drop claim foundation (internal, no public version bump)
+
+- `FileDropClaimContract` defines deterministic trigger/config/source identity
+  plus fail-closed detected, claimed, blocked, dispatched, quarantined and
+  changed-after-claim states. `FileDropClaimLedger` persists its valid prefix
+  as a hash-chained local JSONL ledger and refuses duplicate or corrupt-tail
+  claims.
+- This is not a watcher, file mover, Start button, queue call or automatic
+  printing capability. P8 owner decisions still gate every such host action;
+  the internal foundation therefore did not increment the public 0.213 version.
+
+### Local Automation evidence console (0.214)
+
+- P8 now has a modeless local Automation console for the fingerprint-ledger
+  read model: it shows an explicit Stopped/no-runner state, no active
+  configuration, redacted durable-event summary, and existing-owner links to
+  History and Print Center.
+- The console has no watcher, source consumption, file move, queue call,
+  manifest creation or automatic print action. Its 1024 x 600 WPF Automation
+  tree regression proves UI availability while machine/operator/unattended
+  dispatch evidence remains deferred under `docs/VERSIONING.md`.
+
+### Local Automation configuration (0.215)
+
+- The P8 console now opens a local configuration dialog for one trigger ID/name,
+  absolute watch root, file-name pattern, recursive mode and future-runner
+  enabled flag. Settings use a checked fingerprint snapshot and are displayed
+  back in the evidence console.
+- Saving configuration never arms a watcher, consumes a file, chooses a queue,
+  creates a manifest or prints. Those runtime steps remain separately gated.
+
+### File-drop detect-only runner (internal)
+
+- `FileDropDetectionService` is an independent, configured `FileSystemWatcher`
+  with per-path debounce. It reads a share-safe file hash and writes only a
+  durable `Detected` event; a repeat notification resolves to the same ledger
+  identity.
+- The runner owns no parser, claim/move/quarantine, document, queue, manifest,
+  preflight or printer API. Its Start/Stop/lock/duplicate regression coverage is
+  software-only; operational driver and operator evidence remains deferred.
+
+### Detect-only runner lifecycle UI (0.216)
+
+- The Automation console now starts and stops only the configured detect-only
+  watcher and reports `Stopped`, `Running`, configuration and watcher errors.
+  Start requires enabled, valid local configuration and never enables claim,
+  parser, queue, manifest or print behavior.
+
+### Detect-only lifecycle recovery (internal)
+
+- Start/Stop/Error now append to a separate hash-chained lifecycle journal. On
+  next console open, a previous `Running` entry is shown as stopped and requires
+  explicit Start again; it never claims a watcher survived application restart.
+
+### Document workflow publication-policy foundation (internal)
+
+- `DocumentWorkflowPrintPolicy` now evaluates `Off` versus
+  `RequirePublished` fail-closed against saved-document, audit-health,
+  current-hash and exact-Published state inputs. It changes no print path yet;
+  a future configuration owner must explicitly compose it at preview/prepare/
+  dispatch with existing normal preflight and queue checks.
+
+### Automation recent evidence projection (0.217)
+
+- The local Automation console now shows up to 20 recent local-time event rows
+  with state and redacted event fingerprint/reason. It never displays source
+  paths or payload data, and the list remains evidence-only with no claim or
+  dispatch action.
+
+### P8 dispatch authority boundary
+
+- Detect-only work is complete in software. Dispatch is not waiting on a real
+  printer or a human test: it requires an explicit product choice for supported
+  source schema/parser, target document/revision, named queue rule,
+  claim/archive/quarantine protocol, retry semantics and P4 policy mode.
+  Until then the code deliberately cannot progress from `Detected` to a print
+  job, rather than silently selecting unsafe defaults.
+
+### Explicit fingerprint-ledger claim (0.218)
+
+- The Automation console now provides an explicit review action that advances
+  each latest `Detected` evidence item to `Claimed` in the durable ledger. It
+  neither reads/moves the source nor parses, queues or prints it; repeated use
+  cannot claim an already claimed identity.
+
+### Claimed-source verification (internal)
+
+- `FileDropSourceVerificationService` rehashes supplied source bytes before a
+  future parser stage. A mismatch writes terminal `ChangedAfterClaim`; a match
+  remains only verified evidence and still cannot parse, queue or print.
+
+### CSV automation-source parser (internal)
+
+- A UTF-8 header CSV parser now returns Core `DataRecord` values and explicit
+  row/header diagnostics. It is not wired to a document, transform, manifest,
+  queue or dispatch path until those product bindings are chosen.
+
+### Dispatch binding configuration (0.219)
+
+- P8 configuration now records an optional explicit target template path, named
+  queue and workflow policy. A separate dispatch-readiness contract requires all
+  three; detection and preparation do not treat their absence as an error or
+  invent a Windows-default queue.
+
+### Dispatch-readiness status (0.220)
+
+- The Automation evidence console now states whether the saved configuration has
+  explicit template/queue/policy binding or names the missing prerequisite. A
+  complete binding remains informational: no dispatch action has been installed.
+
+### Template binding validation (internal)
+
+- Future automation dispatch now has a validator that loads the configured
+  template, captures its exact document hash and evaluates the configured
+  workflow policy against the sidecar audit. It stops before manifest/queue/
+  print and fails closed for an unpublished `RequirePublished` document.
+
+### Template-policy action (0.221)
+
+- Automation console exposes a template-policy validation action. It displays
+  the current exact-template/policy result and explicitly states that no
+  manifest, queue or print operation was created.
+
+### Verified CSV preparation (internal)
+
+- A claimed CSV is rehashed then parsed into in-memory records. Parser diagnostics
+  durably transition the item to `Blocked`; valid records still cannot select a
+  document, create a manifest, choose a queue or dispatch.
+
+### Prepared source state (internal)
+
+- A successful verified CSV parse now records durable `Prepared`, so any future
+  manifest/preflight implementation must start from verified prepared records,
+  never directly from raw detection or claim evidence.
+
+### Prepared-source revalidation (0.222)
+
+- `Prepared` is not an authorization boundary. Source verification accepts only
+  the latest `Claimed` or `Prepared` evidence and rehashes bytes again before
+  any future manifest/queue stage. A mismatch durably transitions the event to
+  terminal `ChangedAfterClaim`; previously parsed records cannot be dispatched.
+- Software evidence passed: solution build with 0 warnings/errors, 356 unit
+  tests and the complete application regression suite. Hardware, spooler and
+  operator checks remain deferred external evidence under `docs/VERSIONING.md`.
+
+### Prepared data/template binding gate (0.223)
+
+- A pre-dispatch validator now loads the exact configured template only after
+  the document-workflow policy succeeds, extracts its explicit `{Field}`
+  bindings, and blocks every prepared batch that lacks any required field.
+- The gate deliberately creates no manifest, queue request, print job or durable
+  copy of source payloads. It is the required handoff from prepared CSV records
+  to a future shared print spine, not a second dispatch implementation.
+
+### Local-label scope and automated quality loop (0.224)
+
+- Documentation execution scope is now one offline/local Windows label product:
+  designer, CSV/Excel binding, deterministic preview/preflight, explicit named
+  queue, recovery and local file-drop automation. Web/cloud/login/sync/remote
+  features and owner-sign-off work are excluded.
+- Every user-visible UI change must be created or updated through `@figma` with
+  an exact node/state/AutomationId handoff before WPF implementation.
+- `scripts/Invoke-ANLAbelQualityLoop.ps1` closes build -> 356 xUnit -> application
+  regression -> mutation testing. Stryker.NET is pinned locally; the first
+  physical-unit conversion baseline killed 14/15 mutants for `93.33%`, above
+  the unchanged release-blocking 90% threshold. Mutation scope expands only as
+  additional label-safety contracts reach the same threshold.
+
+### Compact industrial ribbon groups (0.194-0.197)
+
+- Bo dải tab Home/Insert/Data/Print/View/Help khong co chuc nang. File va Edit duoc chuyen thanh quick-access icon tren header: New, Open, Save, Undo, Redo va Revisions.
+- Gom toolbar thanh 6 nhom that: Templates, Data, Print & Output, Workspace, Selection, Help & Zoom. Cac lenh print thu cap (All rows, History, Export, Test print) dung button ngang nho xep 2 hang; Preview va Current van la thao tac chinh.
+- Ribbon dung Viewbox `DownOnly` de co gian theo chieu rong cua cua so, khong con thanh cuon ngang che workspace. Snap object/grid rut gon nhan, khong con chu lon bi cat.
+- Figma frame `ANLAbel — Compact Icon Groups v0.194` la ban chuan bo cuc 1440 x 170; code WPF giu Segoe UI, Figma dung Arimo vi file khong co Segoe UI.
+- Release metadata dong bo `0.194` o app project, window/help, Trial va Commercial installer. Gate `release metadata stays synchronized` la bang chung chinh.
+- Contrast correction `0.195`: quick-access va printer chip dung surface sang + vien xanh de icon PNG xanh/den co tuong phan ro tren header; paper chip khong co icon van giu nen xanh.
+- Text clipping correction `0.196`: ribbon action cao 64 px, padding doc 3 px de icon + hai dong label co du line box; khong cat chan chu Excel/Setup/Current khi Segoe UI render theo display metrics.
+- DPI-safe caption correction `0.197`: ribbon action cao 68 px; hai dong caption dung line box 15 px va `Ideal` glyph metrics rieng ben trong Viewbox, tranh lam tron xuong cat chan chu tai display scale 125%/150%. Ap dung dong bo cho Templates, Data, Print, Panels, Selection va Help; khong anh huong Text/TextBox tren canvas hay output in.
+
+### Frequency-first Workspace va Properties panels (0.198)
+
+- Figma frame `ANLAbel — Frequency-first Panels v0.198` tach dung hai nhiem vu `Layers` va `Data`, dung auto-layout, icon SVG, empty-state compact va card Document; screenshot rieng tung panel + screenshot tong khong co clip/overlap. File: `https://www.figma.com/design/kqyNBI0DgRHnPzJTDBIui5`, root node `8:2`.
+- Workspace WPF rong 268 DIP, co tab that `Layers`/`Data`; Data giu mac dinh de khong pha luong cu. Import Excel/CSV la primary action khi chua link. Excel rows van hien khi co data; Tracking/Copies/Transforms/Shared sources vao `Data settings` mac dinh dong; Binding checks luon thay va doi xanh/do theo trang thai.
+- Properties rong 280 DIP; bo zoom trung lap vi ribbon + status bar da so huu zoom. Empty-state lon duoc thay bang card compact; khi chua chon object, card Document hien size tem, printer, data source va action Label & printer setup.
+- Selected-object Properties giu nguyen controls/binding va thu tu frequency-first da co: summary -> Position & Size -> Advanced collapsed -> Content -> type-specific style. Khong thay doi bat ky invariant Text/TextBox nao.
+- Tu duy, IA, tokens, kich thuoc, progressive disclosure va validation gate duoc ghi tai `docs/industrial-panel-design.md`.
+- Runtime gate da qua tren display DPI 144 (150%): full window co dong thoi Workspace va Properties, ribbon/header/icon khong clip; Data no-link action va Document empty-state hien dung thu tu uu tien.
+- Verification gate da qua: solution build `0 warning / 0 error`, `332/332` unit tests va regression executable exit code `0`.
+
+### Compact geometry utility trong Properties (0.199)
+
+- Figma selected-state `ANLAbel — Properties selected v0.199` (`13:2`) dat Content va Text Box behavior lam khoi chinh; `Position & size` va `Advanced` thanh utility row 48 px, nen phu, mac dinh dong. File: `https://www.figma.com/design/kqyNBI0DgRHnPzJTDBIui5`.
+- WPF bo card X/Y/Width/Height mo san: header Expander chi hien summary `X, Y · W × H mm`; cac TextBox/binding/Enter commit cu van nam nguyen ben trong va chi hien khi nguoi dung mo.
+- Quy tac UX: canvas drag/resize la duong chinh; nhap so chinh xac la on-demand utility. Khong thay doi geometry model, resize lifecycle, Text/TextBox wrapping/clipping hay output in.
+- Runtime gate DPI 144 da qua: selected Text Box hien hai utility row compact, khong clip header; UI Automation Toggle mo them dung 4 geometry fields va dong lai ve trang thai cu. Build 0 warning/0 error, 332/332 unit tests va regression exit code 0.
+
+### Tabbed label-first Properties (0.200)
+
+- Figma frame `ANLAbel — Properties tabs v0.200` (`18:69`) chot ba tab that: `Label`, `Layout`, `Advanced`. `Label` la mac dinh va dat Content, Text Box print-fit/overflow, Font/Size/Align/Bold/Italic/Underline len truoc; geometry va arrange/layer khong con chen vao luong soan noi dung tem.
+- WPF `PropertiesModeTabs` giu summary object o tren cung. Tab `Label` chua Content va style theo object; `Layout` chua Position & Size; `Advanced` chua rotate, align, distribute, layer, visible va locked. Moi tab an/hien chinh subtree control cu nen binding/command/Enter commit van duoc bao toan.
+- Khong thay doi contract Text/TextBox: khong sua ownership, frame size, wrapping, clipping, padding default, resize lifecycle, overflow detector hay output in.
+- Release metadata duoc dong bo len `0.200` trong app project, title/header/help va hai installer.
+
+### Evidence-based Excel verification in Properties (0.201)
+
+- Dòng `No Excel file linked` thụ động trong card `Content` được thay bằng một vùng hành động thật theo Figma component `Excel Link Verification` (`22:82`): `Not linked`, `Checking`, `Verified`, `Stale`, `Failed` có màu, icon, nút và hướng dẫn riêng.
+- `VerifyExcelLinkCommand` gọi trực tiếp `ExcelDataService.TestConnectionAsync`, nên trạng thái xanh chỉ xuất hiện sau khi mở được workbook, tìm đúng sheet và đọc được header. Evidence hiển thị số cột, số dòng và thời điểm kiểm tra.
+- Import/refresh thành công tự xác minh vì đã đọc toàn bộ sheet. Khi file đổi trên disk, trạng thái tự hạ xuống `Stale`; nhấn `Update & verify` phải refresh snapshot trước khi trả lại `Verified`. File mất hoặc sheet lỗi chuyển sang `Failed`, không giữ success giả.
+- Nút `Link Excel...` dùng lại chính `ExcelImportWindow`; không tạo luồng import thứ hai. Contract Text/TextBox không thay đổi.
+- Release metadata đồng bộ lên `0.201`; regression thêm gate `properties excel verification is evidence based and refreshes stale rows`.
+- Gate da qua tai DPI 144 (150%): solution build `0 warning / 0 error`, `332/332` unit tests, custom regression exit code `0`; runtime screenshot khong clip tab/icon/header. UI Automation xac nhan `Label` chi hien Content/Text Style (10 edit), `Layout` hien Position & Size truc tiep (6 edit), `Advanced` hien Align/Layer truc tiep; chuyen tab khong lam lo noi dung cua tab khac.
+
+### Execution backlog sau 0.194
+
+| Hang muc | Trang thai | Dieu kien thuc hien |
+| --- | --- | --- |
+| GS1 AI/FNC1 production subset | Da version/fail-closed, mo rong fixed-length 31xx-36xx, 422/424/425/426 va 7003; full registry con mo | Can import/duy tri nguon GS1 Barcode Syntax Resource va compatibility review |
+| Image alpha/color-profile/1-bpp/dither parity | Alpha va app-owned 1-bpp/dither da co byte fixture; color profile va driver-byte parity con mo | Driver/may in that can cho color-management, driver dither va raster golden |
+| Platform-neutral glyph/ink metrics | Con mo | Thay doi render architecture, can proposal rieng |
+| Typed data connectors/schema | Da co immutable CSV/Excel snapshot, schema/page, Formula transform + lineage; connector ngoai va data workspace con mo | Mo rong model/data workflow, can yeu cau san pham cu the |
+| CSV data source | Da co compatibility slice UTF-8 comma/semicolon/tab | ODBC/SQL, paging/lazy-load va typed connector schema con mo |
+| Driver ticket/raster, spooler restart/hot-unplug, verifier, physical label | Khong the dong chi bang code | Can queue, driver, hardware va operator evidence that |

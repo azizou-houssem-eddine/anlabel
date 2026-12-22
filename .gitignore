@@ -1,0 +1,50 @@
+## .NET / C#
+bin/
+obj/
+*.user
+*.suo
+*.cache
+*.vs/
+.vs/
+*.DotSettings.user
+project.lock.json
+
+## Build output & distribution
+TestOutput/
+StrykerOutput/
+releases/
+publish_out/
+
+## Tauri v2 / frontend generated artifacts
+src-tauri/binaries/
+*.tsbuildinfo
+frontend/vite.config.js
+frontend/vite.config.d.ts
+frontend/*.bundle.mjs
+.agents/
+
+## Publish output
+*.zip
+
+## User-specific
+*.rsuser
+*.sln.docstates
+
+## Windows
+Thumbs.db
+ehthumbs.db
+Desktop.ini
+
+## macOS
+.DS_Store
+
+## IDE
+.idea/
+*.swp
+*.swo
+
+## Logs
+*.log
+
+## Agent instructions
+agent.md

@@ -1,0 +1,26 @@
+{
+  "name": "anlabel-e2e-tests",
+  "version": "2.0.0",
+  "description": "Comprehensive End-to-End Test Suite for Modern Tauri v2 Label Designer (Tiers 1-4)",
+  "main": "runner.js",
+  "scripts": {
+    "test": "node runner.js",
+    "test:tier1": "node runner.js --tier 1",
+    "test:tier2": "node runner.js --tier 2",
+    "test:tier3": "node runner.js --tier 3",
+    "test:tier4": "node runner.js --tier 4",
+    "fixtures:generate": "python fixtures/generate_fixtures.py && python fixtures/create_sample_templates.py"
+  },
+  "keywords": [
+    "e2e",
+    "testing",
+    "tauri",
+    "printing",
+    "tspl",
+    "zpl",
+    "escpos",
+    "barcodes"
+  ],
+  "author": "ANLAbel QA Team",
+  "license": "MIT"
+}

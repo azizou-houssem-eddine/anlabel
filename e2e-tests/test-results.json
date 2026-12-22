@@ -1,0 +1,1182 @@
+{
+  "timestamp": "2026-10-23T10:37:32.024Z",
+  "totalTests": 204,
+  "totalPassed": 204,
+  "totalFailed": 0,
+  "durationMs": 69.29679999999999,
+  "resultsByTier": {
+    "tier1": [
+      {
+        "name": "Tier 1 - F1: Rust Toolchain & Tauri v2 Scaffolding",
+        "tests": [
+          {
+            "name": "F1.1: Validates Tauri v2 desktop shell window configuration",
+            "passed": true,
+            "durationMs": 0.15550000000000352
+          },
+          {
+            "name": "F1.2: Validates WebView2 security flags and CSP enforcement",
+            "passed": true,
+            "durationMs": 0.02120000000000033
+          },
+          {
+            "name": "F1.3: Validates core Tauri IPC command registration schema",
+            "passed": true,
+            "durationMs": 0.01670000000000016
+          },
+          {
+            "name": "F1.4: Validates scoped file system capabilities and dialog permissions",
+            "passed": true,
+            "durationMs": 0.015099999999996783
+          },
+          {
+            "name": "F1.5: Validates Windows executable packaging targets",
+            "passed": true,
+            "durationMs": 0.029699999999998283
+          }
+        ]
+      },
+      {
+        "name": "Tier 1 - F2: Native Win32 Spooler RAW Printing",
+        "tests": [
+          {
+            "name": "F2.1: Validates SpoolPrintRequest schema parameters",
+            "passed": true,
+            "durationMs": 0.04579999999999984
+          },
+          {
+            "name": "F2.2: Enforces winspool.drv RAW datatype flag (pDataType = RAW)",
+            "passed": true,
+            "durationMs": 0.017700000000004934
+          },
+          {
+            "name": "F2.3: Validates byte count parity between input buffer and written bytes",
+            "passed": true,
+            "durationMs": 0.03340000000000032
+          },
+          {
+            "name": "F2.4: Validates pass-through of raw binary commands without raster modification",
+            "passed": true,
+            "durationMs": 0.4165999999999954
+          },
+          {
+            "name": "F2.5: Verifies Win32 print lifecycle sequence (Open -> StartDoc -> Write -> EndDoc -> Close)",
+            "passed": true,
+            "durationMs": 0.12859999999999872
+          }
+        ]
+      },
+      {
+        "name": "Tier 1 - F3: Windows Printer Queue Enumeration",
+        "tests": [
+          {
+            "name": "F3.1: Validates DiscoveredPrinter schema and field types",
+            "passed": true,
+            "durationMs": 0.029000000000003467
+          },
+          {
+            "name": "F3.2: Validates enumeration results contain valid port and name strings",
+            "passed": true,
+            "durationMs": 0.027800000000006264
+          },
+          {
+            "name": "F3.3: Exactly one printer is flagged as system default",
+            "passed": true,
+            "durationMs": 0.026200000000002888
+          },
+          {
+            "name": "F3.4: Simulates Win32 two-pass EnumPrintersW buffer sizing",
+            "passed": true,
+            "durationMs": 0.04189999999999827
+          },
+          {
+            "name": "F3.5: Handles empty printer queue list safely without crashing",
+            "passed": true,
+            "durationMs": 0.015999999999998238
+          }
+        ]
+      },
+      {
+        "name": "Tier 1 - F4: Direct Network TCP Socket Printing",
+        "tests": [
+          {
+            "name": "F4.1: Validates SocketPrintRequest schema parameters",
+            "passed": true,
+            "durationMs": 0.033900000000002706
+          },
+          {
+            "name": "F4.2: Standard port 9100 is assigned by default for RAW network thermal printing",
+            "passed": true,
+            "durationMs": 0.012199999999999989
+          },
+          {
+            "name": "F4.3: Validates hostname and IP address formatting",
+            "passed": true,
+            "durationMs": 0.03499999999999659
+          },
+          {
+            "name": "F4.4: Validates connection timeout detection model",
+            "passed": true,
+            "durationMs": 0.27839999999999776
+          },
+          {
+            "name": "F4.5: Validates socket payload transmission and byte verification",
+            "passed": true,
+            "durationMs": 0.03030000000000399
+          }
+        ]
+      },
+      {
+        "name": "Tier 1 - F5: TSC TSPL/TSPL2 Command Generator",
+        "tests": [
+          {
+            "name": "F5.1: Emits valid SIZE and GAP commands matching media geometry",
+            "passed": true,
+            "durationMs": 0.12369999999999948
+          },
+          {
+            "name": "F5.2: Emits DIRECTION and CLS buffer initialization commands",
+            "passed": true,
+            "durationMs": 0.02410000000000423
+          },
+          {
+            "name": "F5.3: Generates accurate TEXT coordinate placements",
+            "passed": true,
+            "durationMs": 0.016100000000001558
+          },
+          {
+            "name": "F5.4: Generates valid BARCODE command for Code 128",
+            "passed": true,
+            "durationMs": 0.019899999999999807
+          },
+          {
+            "name": "F5.5: Emits PRINT command with exact copy counts",
+            "passed": true,
+            "durationMs": 0.21920000000000073
+          }
+        ]
+      },
+      {
+        "name": "Tier 1 - F6: Zebra ZPL II Command Generator",
+        "tests": [
+          {
+            "name": "F6.1: Encloses payload with ^XA envelope and ^XZ terminator",
+            "passed": true,
+            "durationMs": 0.11019999999999897
+          },
+          {
+            "name": "F6.2: Emits ^CI28 for international UTF-8 encoding support",
+            "passed": true,
+            "durationMs": 0.019899999999999807
+          },
+          {
+            "name": "F6.3: Accurately converts width and height to ^PW and ^LL dots",
+            "passed": true,
+            "durationMs": 0.014699999999997715
+          },
+          {
+            "name": "F6.4: Formats Code 128 barcode with ^BC and correct field origin ^FO",
+            "passed": true,
+            "durationMs": 0.025799999999996714
+          },
+          {
+            "name": "F6.5: Generates valid ^PQ print quantity command",
+            "passed": true,
+            "durationMs": 0.09859999999999758
+          }
+        ]
+      },
+      {
+        "name": "Tier 1 - F7: ESC/POS Command Generator",
+        "tests": [
+          {
+            "name": "F7.1: Emits ESC @ (0x1B 0x40) printer initialization sequence",
+            "passed": true,
+            "durationMs": 0.07800000000000296
+          },
+          {
+            "name": "F7.2: Emits ESC L (0x1B 0x4C) for Page Mode operation",
+            "passed": true,
+            "durationMs": 0.024900000000002365
+          },
+          {
+            "name": "F7.3: Encodes text content into standard UTF-8 byte stream",
+            "passed": true,
+            "durationMs": 0.02790000000000248
+          },
+          {
+            "name": "F7.4: Appends line feed (0x0A) and Form Feed (0x0C) page print trigger",
+            "passed": true,
+            "durationMs": 0.021399999999999864
+          },
+          {
+            "name": "F7.5: Emits GS V cut command sequence (0x1D 0x56)",
+            "passed": true,
+            "durationMs": 0.0741999999999976
+          }
+        ]
+      },
+      {
+        "name": "Tier 1 - F8: Coordinate & DPI Transformer",
+        "tests": [
+          {
+            "name": "F8.1: Converts millimeters to dots precisely at 203 DPI (8 dots/mm)",
+            "passed": true,
+            "durationMs": 0.018599999999999284
+          },
+          {
+            "name": "F8.2: Converts millimeters to dots precisely at 300 DPI (~11.81 dots/mm)",
+            "passed": true,
+            "durationMs": 0.012000000000000455
+          },
+          {
+            "name": "F8.3: Converts millimeters to dots precisely at 600 DPI (~23.62 dots/mm)",
+            "passed": true,
+            "durationMs": 0.007499999999993179
+          },
+          {
+            "name": "F8.4: Reverses dots to millimeters accurately within roundoff limits",
+            "passed": true,
+            "durationMs": 0.02300000000000324
+          },
+          {
+            "name": "F8.5: Handles sub-millimeter offsets and discrete rounding",
+            "passed": true,
+            "durationMs": 0.008600000000001273
+          }
+        ]
+      },
+      {
+        "name": "Tier 1 - F9: Live Command Stream Inspector",
+        "tests": [
+          {
+            "name": "F9.1: Accurately calculates exact byte count of generated payload",
+            "passed": true,
+            "durationMs": 0.027700000000002944
+          },
+          {
+            "name": "F9.2: Accurately computes instruction count by delimiter",
+            "passed": true,
+            "durationMs": 0.01630000000000109
+          },
+          {
+            "name": "F9.3: Formats safe printable ASCII preview with hex representation for non-printables",
+            "passed": true,
+            "durationMs": 0.07520000000000238
+          },
+          {
+            "name": "F9.4: Synchronously notifies UI inspector on template mutation",
+            "passed": true,
+            "durationMs": 0.019899999999999807
+          },
+          {
+            "name": "F9.5: Detects syntax mismatches between selected printer protocol and stream format",
+            "passed": true,
+            "durationMs": 0.03889999999999816
+          }
+        ]
+      },
+      {
+        "name": "Tier 1 - F10: Konva.js WYSIWYG 2D Canvas",
+        "tests": [
+          {
+            "name": "F10.1: Enforces 5-layer canvas architecture hierarchy",
+            "passed": true,
+            "durationMs": 0.021500000000003183
+          },
+          {
+            "name": "F10.2: Enforces millimeter-to-screen zoom coordinate transformation",
+            "passed": true,
+            "durationMs": 0.03200000000000358
+          },
+          {
+            "name": "F10.3: Validates magnetic snap-to-grid alignment",
+            "passed": true,
+            "durationMs": 0.032399999999995543
+          },
+          {
+            "name": "F10.4: Supports orthogonal 90-degree rotations (0°, 90°, 180°, 270°)",
+            "passed": true,
+            "durationMs": 0.0257000000000005
+          },
+          {
+            "name": "F10.5: Verifies undo/redo history stack immutable snapshots",
+            "passed": true,
+            "durationMs": 0.1097999999999999
+          }
+        ]
+      },
+      {
+        "name": "Tier 1 - F11: Protected Text / TextBox Contract (AGENTS.md)",
+        "tests": [
+          {
+            "name": "F11.1: Text element is content-owned and free-flowing (not constrained to frame)",
+            "passed": true,
+            "durationMs": 0.033099999999997465
+          },
+          {
+            "name": "F11.2: TextBox element is user-frame-owned (Width/Height set explicitly by user)",
+            "passed": true,
+            "durationMs": 0.08010000000000161
+          },
+          {
+            "name": "F11.3: TextBox wraps and clips inside the authored frame in designer, preview, and print",
+            "passed": true,
+            "durationMs": 0.04469999999999885
+          },
+          {
+            "name": "F11.4: New TextBox defaults are label-aware and compact (max 32x6mm, padding 0.2mm)",
+            "passed": true,
+            "durationMs": 0.07050000000000267
+          },
+          {
+            "name": "F11.5: Text border-drag locks selection to FixedFrame and compresses glyphs without overflow error",
+            "passed": true,
+            "durationMs": 0.05870000000000175
+          }
+        ]
+      },
+      {
+        "name": "Tier 1 - F12: 1D & 2D Barcode Symbology Suite",
+        "tests": [
+          {
+            "name": "F12.1: Generates valid Code 128 symbology with Modulo 103 checksum calculation",
+            "passed": true,
+            "durationMs": 0.04450000000000642
+          },
+          {
+            "name": "F12.2: Generates valid EAN-13 barcodes with Modulo 10 check digit",
+            "passed": true,
+            "durationMs": 0.12819999999999965
+          },
+          {
+            "name": "F12.3: Generates valid UPC-A barcodes with standard 12-digit format",
+            "passed": true,
+            "durationMs": 0.05279999999999774
+          },
+          {
+            "name": "F12.4: Validates QR Code error correction levels (L, M, Q, H)",
+            "passed": true,
+            "durationMs": 0.03030000000000399
+          },
+          {
+            "name": "F12.5: Validates Data Matrix ECC 200 character encoding rules",
+            "passed": true,
+            "durationMs": 0.01899999999999835
+          }
+        ]
+      },
+      {
+        "name": "Tier 1 - F13: Programmatic Barcode Verification",
+        "tests": [
+          {
+            "name": "F13.1: Round-trip verification passes 100% for Code 128 strings",
+            "passed": true,
+            "durationMs": 0.03130000000000166
+          },
+          {
+            "name": "F13.2: Round-trip verification validates GS1-128 AI parsing",
+            "passed": true,
+            "durationMs": 0.10390000000000299
+          },
+          {
+            "name": "F13.3: Detects non-numeric characters in numeric-only symbologies",
+            "passed": true,
+            "durationMs": 0.04200000000000159
+          },
+          {
+            "name": "F13.4: Rejects EAN-13 payload with invalid length (<13 or >13)",
+            "passed": true,
+            "durationMs": 0.012499999999995737
+          },
+          {
+            "name": "F13.5: Verifies SSCC-18 serial shipping container check digit",
+            "passed": true,
+            "durationMs": 0.06119999999999948
+          }
+        ]
+      },
+      {
+        "name": "Tier 1 - F14: Media Geometry & Avery Sheets",
+        "tests": [
+          {
+            "name": "F14.1: Calculates exact Avery sheet cell origins for first cell (Row 0, Col 0)",
+            "passed": true,
+            "durationMs": 0.07450000000000045
+          },
+          {
+            "name": "F14.2: Calculates accurate cell pitch offsets across columns and rows",
+            "passed": true,
+            "durationMs": 0.018599999999999284
+          },
+          {
+            "name": "F14.3: Validates continuous roll geometry without gap spacing",
+            "passed": true,
+            "durationMs": 0.017899999999997362
+          },
+          {
+            "name": "F14.4: Validates gap thermal roll geometry with standard 3mm gap",
+            "passed": true,
+            "durationMs": 0.012599999999999056
+          },
+          {
+            "name": "F14.5: Validates black mark sensing thermal roll configuration",
+            "passed": true,
+            "durationMs": 0.02049999999999841
+          }
+        ]
+      },
+      {
+        "name": "Tier 1 - F15: Partial-Sheet Start-Cell Recovery",
+        "tests": [
+          {
+            "name": "F15.1: Places first record at user-selected start cell index (e.g. index 5 -> Row 1, Col 2)",
+            "passed": true,
+            "durationMs": 0.05930000000000035
+          },
+          {
+            "name": "F15.2: Leaves earlier skipped cells (0 to startCell - 1) blank without layout shift",
+            "passed": true,
+            "durationMs": 0.024099999999997124
+          },
+          {
+            "name": "F15.3: Seamlessly wraps to Sheet 2 when record count exceeds remaining cells on Sheet 1",
+            "passed": true,
+            "durationMs": 0.02690000000000481
+          },
+          {
+            "name": "F15.4: Preserves exact cell margins and coordinates regardless of start cell offset",
+            "passed": true,
+            "durationMs": 0.022299999999994213
+          },
+          {
+            "name": "F15.5: Handles starting at the final cell of a sheet (Index = totalCells - 1)",
+            "passed": true,
+            "durationMs": 0.030699999999995953
+          }
+        ]
+      },
+      {
+        "name": "Tier 1 - F16: Self-Contained .lblz Archive Engine",
+        "tests": [
+          {
+            "name": "F16.1: Validates .lblz archive contains mandatory template.json",
+            "passed": true,
+            "durationMs": 1.7557000000000045
+          },
+          {
+            "name": "F16.2: Validates .lblz archive contains mandatory thumbnail.png with PNG magic bytes",
+            "passed": true,
+            "durationMs": 0.9744000000000028
+          },
+          {
+            "name": "F16.3: Validates self-contained assets directory within the archive",
+            "passed": true,
+            "durationMs": 0.8715000000000046
+          },
+          {
+            "name": "F16.4: Rejects archives with insecure path traversal entries (e.g. ../)",
+            "passed": true,
+            "durationMs": 0.02449999999999619
+          },
+          {
+            "name": "F16.5: Confirms roundtrip template serialization and schema preservation",
+            "passed": true,
+            "durationMs": 0.8461999999999961
+          }
+        ]
+      },
+      {
+        "name": "Tier 1 - F17: In-App Spreadsheet Data Grid",
+        "tests": [
+          {
+            "name": "F17.1: Parses clipboard tab-delimited text from Excel copy/paste",
+            "passed": true,
+            "durationMs": 0.1606000000000023
+          },
+          {
+            "name": "F17.2: Handles in-app cell editing and value updates",
+            "passed": true,
+            "durationMs": 0.05749999999999744
+          },
+          {
+            "name": "F17.3: Dynamically appends and deletes records in the grid",
+            "passed": true,
+            "durationMs": 0.025300000000001432
+          },
+          {
+            "name": "F17.4: Maps grid column names to template data bindings {{key}}",
+            "passed": true,
+            "durationMs": 0.05109999999999815
+          },
+          {
+            "name": "F17.5: Validates rapid navigation across 1,000 in-app rows without performance lag",
+            "passed": true,
+            "durationMs": 0.17190000000000083
+          }
+        ]
+      },
+      {
+        "name": "Tier 1 - F18: External CSV & Excel Live Sync",
+        "tests": [
+          {
+            "name": "F18.1: Ingests 1,000 record synthetic CSV with Unicode headers and rows",
+            "passed": true,
+            "durationMs": 7.844700000000003
+          },
+          {
+            "name": "F18.2: Ingests multi-thousand row OpenXML (.xlsx) spreadsheet",
+            "passed": true,
+            "durationMs": 3.9303000000000026
+          },
+          {
+            "name": "F18.3: Preserves Vietnamese and Asian Unicode characters during CSV ingestion",
+            "passed": true,
+            "durationMs": 1.1082999999999998
+          },
+          {
+            "name": "F18.4: Simulates file watcher notification on disk change",
+            "passed": true,
+            "durationMs": 0.06739999999999924
+          },
+          {
+            "name": "F18.5: Handles empty cells and missing optional columns gracefully",
+            "passed": true,
+            "durationMs": 0.7552999999999983
+          }
+        ]
+      },
+      {
+        "name": "Tier 1 - F19: Excel-Compatible Compiled Formula Engine",
+        "tests": [
+          {
+            "name": "F19.1: Evaluates CONCAT and UPPER functions accurately",
+            "passed": true,
+            "durationMs": 0.33100000000000307
+          },
+          {
+            "name": "F19.2: Evaluates PAD_LEFT with leading zeroes and arbitrary length",
+            "passed": true,
+            "durationMs": 0.08389999999999986
+          },
+          {
+            "name": "F19.3: Evaluates DATE_ADD arithmetic with days offset",
+            "passed": true,
+            "durationMs": 0.9908000000000001
+          },
+          {
+            "name": "F19.4: Evaluates COUNTER with start and step increments",
+            "passed": true,
+            "durationMs": 0.10180000000000433
+          },
+          {
+            "name": "F19.5: Evaluates 1,000 formula expressions in under 2 seconds (benchmark requirement)",
+            "passed": true,
+            "durationMs": 4.4741
+          }
+        ]
+      },
+      {
+        "name": "Tier 1 - F20: Operator Station Kiosk Mode",
+        "tests": [
+          {
+            "name": "F20.1: Enforces lockdown state hiding canvas design tools and menus",
+            "passed": true,
+            "durationMs": 0.03999999999999915
+          },
+          {
+            "name": "F20.2: Routes hardware barcode scanner keyboard input directly to record lookup",
+            "passed": true,
+            "durationMs": 0.026099999999999568
+          },
+          {
+            "name": "F20.3: Restricts quantity input to positive integers via touch keypad",
+            "passed": true,
+            "durationMs": 0.03009999999999735
+          },
+          {
+            "name": "F20.4: Prominently displays print preview pane matching hardware output",
+            "passed": true,
+            "durationMs": 0.016199999999997772
+          },
+          {
+            "name": "F20.5: Blocks accidental navigation or exit without supervisor credentials",
+            "passed": true,
+            "durationMs": 0.030799999999999272
+          }
+        ]
+      },
+      {
+        "name": "Tier 1 - F21: SQLite Print Audit History & 1-Click Reprint",
+        "tests": [
+          {
+            "name": "F21.1: Validates print_audit_log table schema and required columns",
+            "passed": true,
+            "durationMs": 0.06199999999999761
+          },
+          {
+            "name": "F21.2: Logs every executed print batch with timestamp and record count",
+            "passed": true,
+            "durationMs": 0.17629999999999768
+          },
+          {
+            "name": "F21.3: 1-Click reprint reproduces exact raw byte payload without re-compilation drift",
+            "passed": true,
+            "durationMs": 0.03280000000000172
+          },
+          {
+            "name": "F21.4: Supports pagination and filtering on audit history records",
+            "passed": true,
+            "durationMs": 0.07609999999999673
+          },
+          {
+            "name": "F21.5: Protects audit records against accidental tampering or deletion",
+            "passed": true,
+            "durationMs": 0.01010000000000133
+          }
+        ]
+      }
+    ],
+    "tier2": [
+      {
+        "name": "Tier 2 - Boundary: Win32 Spooler & Network Protocols",
+        "tests": [
+          {
+            "name": "B1.1: Rejects empty spool payload (0 bytes)",
+            "passed": true,
+            "durationMs": 0.0718000000000103
+          },
+          {
+            "name": "B1.2: Handles massive 20MB print stream buffer without heap overflow",
+            "passed": true,
+            "durationMs": 2.650599999999997
+          },
+          {
+            "name": "B1.3: Handles printer name exceeding 260 characters (MAX_PATH / Win32 limit)",
+            "passed": true,
+            "durationMs": 0.05729999999999791
+          },
+          {
+            "name": "B1.4: Rejects printer names containing invalid Win32 path characters like / or \\",
+            "passed": true,
+            "durationMs": 0.06940000000000168
+          },
+          {
+            "name": "B1.5: Handles negative and zero TCP socket timeout parameters",
+            "passed": true,
+            "durationMs": 0.06419999999999959
+          },
+          {
+            "name": "B1.6: Trims leading and trailing whitespace from network IP addresses",
+            "passed": true,
+            "durationMs": 0.011700000000004707
+          },
+          {
+            "name": "B1.7: Rejects malformed network socket port numbers (<1 or >65535)",
+            "passed": true,
+            "durationMs": 0.04840000000000089
+          },
+          {
+            "name": "B1.8: Handles Win32 spooler offline printer state without blocking UI",
+            "passed": true,
+            "durationMs": 0.03290000000001214
+          },
+          {
+            "name": "B1.9: Handles binary null bytes inside ESC/POS and TSPL strings",
+            "passed": true,
+            "durationMs": 0.030600000000006844
+          },
+          {
+            "name": "B1.10: Validates ZPL II handling of multi-byte UTF-8 characters under ^CI28",
+            "passed": true,
+            "durationMs": 0.01649999999999352
+          },
+          {
+            "name": "B1.11: Validates TSPL quotation mark escaping inside TEXT command strings",
+            "passed": true,
+            "durationMs": 0.023499999999998522
+          },
+          {
+            "name": "B1.12: Validates zero copies print request is safely clamped to 1 copy",
+            "passed": true,
+            "durationMs": 0.023400000000009413
+          }
+        ]
+      },
+      {
+        "name": "Tier 2 - Boundary: Coordinates, Media Geometry & DPI Scaling",
+        "tests": [
+          {
+            "name": "B2.1: Rejects zero-dimension label sizes (0 mm width or height)",
+            "passed": true,
+            "durationMs": 0.07489999999999952
+          },
+          {
+            "name": "B2.2: Calculates discrete dots for sub-millimeter precision (0.05 mm)",
+            "passed": true,
+            "durationMs": 0.013499999999993406
+          },
+          {
+            "name": "B2.3: Handles extreme wide banner format (e.g. 5,000 mm length)",
+            "passed": true,
+            "durationMs": 0.017099999999999227
+          },
+          {
+            "name": "B2.4: Clamps negative canvas coordinates to printable margin or flags warning",
+            "passed": true,
+            "durationMs": 0.022699999999986176
+          },
+          {
+            "name": "B2.5: Enforces zoom clamp boundaries between 25% (0.25) and 800% (8.0)",
+            "passed": true,
+            "durationMs": 0.019099999999994566
+          },
+          {
+            "name": "B2.6: Rejects Avery sheet presets with zero rows or zero columns",
+            "passed": true,
+            "durationMs": 0.07050000000000978
+          },
+          {
+            "name": "B2.7: Handles partial sheet start cell index exceeding single sheet capacity",
+            "passed": true,
+            "durationMs": 0.029799999999994498
+          },
+          {
+            "name": "B2.8: Handles zero pitch spacing on seamless perforated sheets",
+            "passed": true,
+            "durationMs": 0.041100000000000136
+          },
+          {
+            "name": "B2.9: Prevents precision loss across 100 consecutive gap labels",
+            "passed": true,
+            "durationMs": 0.03479999999998995
+          },
+          {
+            "name": "B2.10: Rejects non-numeric DPI configurations",
+            "passed": true,
+            "durationMs": 0.030600000000006844
+          }
+        ]
+      },
+      {
+        "name": "Tier 2 - Boundary: Protected Text / TextBox Invariants",
+        "tests": [
+          {
+            "name": "B3.1: Massive 10,000 character paragraph inside compact TextBox clips cleanly without crashing",
+            "passed": true,
+            "durationMs": 0.044799999999995066
+          },
+          {
+            "name": "B3.2: Rejects TextBox creation with zero or negative width/height",
+            "passed": true,
+            "durationMs": 0.0636999999999972
+          },
+          {
+            "name": "B3.3: Clamps negative padding to 0.0 mm (Tight preset boundary)",
+            "passed": true,
+            "durationMs": 0.022399999999990428
+          },
+          {
+            "name": "B3.4: Content change from 1 character to 500 characters never mutates frame geometry",
+            "passed": true,
+            "durationMs": 0.02549999999999386
+          },
+          {
+            "name": "B3.5: Normal mouse release commits resize; LostMouseCapture must NOT revert the start frame",
+            "passed": true,
+            "durationMs": 0.03849999999999909
+          },
+          {
+            "name": "B3.6: Selection handles maintain 10 DIP hit target with 5 DIP visible marker",
+            "passed": true,
+            "durationMs": 0.015999999999991132
+          },
+          {
+            "name": "B3.7: Text border-drag locks selection to FixedFrame and compresses glyphs",
+            "passed": true,
+            "durationMs": 0.04059999999999775
+          },
+          {
+            "name": "B3.8: Handles empty string in TextBox without collapsing frame to zero",
+            "passed": true,
+            "durationMs": 0.013500000000007617
+          },
+          {
+            "name": "B3.9: Preserves Unicode non-breaking spaces ( ) and zero-width spaces in text layout",
+            "passed": true,
+            "durationMs": 0.012200000000007094
+          },
+          {
+            "name": "B3.10: Default content rectangle retains >= 90% of a 20x6mm frame under compact padding",
+            "passed": true,
+            "durationMs": 0.019199999999997885
+          }
+        ]
+      },
+      {
+        "name": "Tier 2 - Boundary: Barcode Symbologies & Checksums",
+        "tests": [
+          {
+            "name": "B4.1: Rejects EAN-13 barcodes with incorrect Modulo 10 check digits",
+            "passed": true,
+            "durationMs": 0.02379999999999427
+          },
+          {
+            "name": "B4.2: Rejects EAN-13 containing letters or punctuation",
+            "passed": true,
+            "durationMs": 0.01089999999999236
+          },
+          {
+            "name": "B4.3: Handles empty string in barcode generator gracefully",
+            "passed": true,
+            "durationMs": 0.05850000000000932
+          },
+          {
+            "name": "B4.4: Enforces QR Code maximum numeric capacity limit (7,089 chars)",
+            "passed": true,
+            "durationMs": 0.07059999999999889
+          },
+          {
+            "name": "B4.5: Rejects UPC-A payload with incorrect length (must be 12 digits)",
+            "passed": true,
+            "durationMs": 0.010699999999999932
+          },
+          {
+            "name": "B4.6: Validates Data Matrix ECC 200 handles single character payload",
+            "passed": true,
+            "durationMs": 0.00730000000000075
+          },
+          {
+            "name": "B4.7: Validates GS1 AI parser handles unclosed parentheses gracefully",
+            "passed": true,
+            "durationMs": 0.017499999999998295
+          },
+          {
+            "name": "B4.8: Handles Code 128 strings containing all printable ASCII characters (32 to 126)",
+            "passed": true,
+            "durationMs": 0.0490999999999957
+          },
+          {
+            "name": "B4.9: Handles SSCC-18 with formatted spaces and hyphens cleanly",
+            "passed": true,
+            "durationMs": 2.0176999999999907
+          },
+          {
+            "name": "B4.10: Rejects non-numeric characters for Modulo 10 check digit calculation",
+            "passed": true,
+            "durationMs": 0.1880000000000024
+          }
+        ]
+      },
+      {
+        "name": "Tier 2 - Boundary: .lblz Archives & Data Ingestion",
+        "tests": [
+          {
+            "name": "B5.1: Rejects corrupt ZIP archive buffer without crashing",
+            "passed": true,
+            "durationMs": 0.16259999999999764
+          },
+          {
+            "name": "B5.2: Detects and blocks Zip Slip directory traversal attack entries",
+            "passed": true,
+            "durationMs": 0.23059999999999548
+          },
+          {
+            "name": "B5.3: Rejects archive when thumbnail.png is missing or has invalid magic bytes",
+            "passed": true,
+            "durationMs": 0.09120000000000061
+          },
+          {
+            "name": "B5.4: Parses CSV records with unclosed quotes by terminating at EOF",
+            "passed": true,
+            "durationMs": 0.13939999999999486
+          },
+          {
+            "name": "B5.5: Handles multi-line strings embedded inside CSV quotes",
+            "passed": true,
+            "durationMs": 0.06050000000000466
+          },
+          {
+            "name": "B5.6: Handles commas and quotes inside escaped double quotes",
+            "passed": true,
+            "durationMs": 0.041100000000000136
+          },
+          {
+            "name": "B5.7: Ingests extreme floating point and integer numbers from CSV",
+            "passed": true,
+            "durationMs": 0.07679999999999154
+          },
+          {
+            "name": "B5.8: Handles trailing empty lines in CSV without creating spurious records",
+            "passed": true,
+            "durationMs": 0.03889999999999816
+          },
+          {
+            "name": "B5.9: Detects missing required sheet1.xml in corrupt XLSX container",
+            "passed": true,
+            "durationMs": 0.023100000000013665
+          },
+          {
+            "name": "B5.10: Rejects templates with malformed JSON syntax",
+            "passed": true,
+            "durationMs": 0.06999999999999318
+          }
+        ]
+      },
+      {
+        "name": "Tier 2 - Boundary: Formulas, Kiosk & Audit Trail",
+        "tests": [
+          {
+            "name": "B6.1: Rejects formula expressions with unsupported function names",
+            "passed": true,
+            "durationMs": 0.08099999999998886
+          },
+          {
+            "name": "B6.2: Handles nested formula expressions up to 5 levels deep",
+            "passed": true,
+            "durationMs": 0.03459999999999752
+          },
+          {
+            "name": "B6.3: Rejects DATE_ADD with non-date string input",
+            "passed": true,
+            "durationMs": 0.037499999999994316
+          },
+          {
+            "name": "B6.4: Evaluates DATE_ADD with negative offset subtracting days across month boundary",
+            "passed": true,
+            "durationMs": 0.020799999999994156
+          },
+          {
+            "name": "B6.5: Evaluates COUNTER with negative start and negative step",
+            "passed": true,
+            "durationMs": 0.009899999999987585
+          },
+          {
+            "name": "B6.6: Evaluates IF function with non-boolean string expressions",
+            "passed": true,
+            "durationMs": 0.028200000000012437
+          },
+          {
+            "name": "B6.7: Kiosk mode buffers and debounces rapid burst barcode scans (50 scans/second)",
+            "passed": true,
+            "durationMs": 0.05849999999999511
+          },
+          {
+            "name": "B6.8: Kiosk mode restricts maximum batch quantity to 9,999 to prevent accidental paper roll depletion",
+            "passed": true,
+            "durationMs": 0.04410000000000025
+          },
+          {
+            "name": "B6.9: Audit log re-print prompts for fallback queue when original printer is uninstalled",
+            "passed": true,
+            "durationMs": 0.05819999999999936
+          },
+          {
+            "name": "B6.10: Audit log preserves exact raw payload containing non-printable bytes",
+            "passed": true,
+            "durationMs": 0.0379999999999967
+          }
+        ]
+      }
+    ],
+    "tier3": [
+      {
+        "name": "Tier 3 - Cross-Feature Pairwise Combinations",
+        "tests": [
+          {
+            "name": "Pairwise P01: continuous_roll | 203DPI | TSPL | static | 0° | Code128",
+            "passed": true,
+            "durationMs": 0.25200000000000955
+          },
+          {
+            "name": "Pairwise P02: continuous_roll | 300DPI | ZPL | grid | 90° | QRCode",
+            "passed": true,
+            "durationMs": 0.045000000000001705
+          },
+          {
+            "name": "Pairwise P03: continuous_roll | 600DPI | ESCPOS | csv | 180° | DataMatrix",
+            "passed": true,
+            "durationMs": 0.04200000000000159
+          },
+          {
+            "name": "Pairwise P04: gap_roll | 203DPI | ZPL | xlsx | 270° | EAN13",
+            "passed": true,
+            "durationMs": 0.01860000000000639
+          },
+          {
+            "name": "Pairwise P05: gap_roll | 300DPI | ESCPOS | static | 0° | UPCA",
+            "passed": true,
+            "durationMs": 0.028100000000009118
+          },
+          {
+            "name": "Pairwise P06: gap_roll | 600DPI | TSPL | grid | 90° | Code128",
+            "passed": true,
+            "durationMs": 0.015199999999992997
+          },
+          {
+            "name": "Pairwise P07: black_mark_roll | 203DPI | ESCPOS | grid | 180° | QRCode",
+            "passed": true,
+            "durationMs": 0.02179999999999893
+          },
+          {
+            "name": "Pairwise P08: black_mark_roll | 300DPI | TSPL | csv | 270° | DataMatrix",
+            "passed": true,
+            "durationMs": 0.011300000000005639
+          },
+          {
+            "name": "Pairwise P09: black_mark_roll | 600DPI | ZPL | xlsx | 0° | Code128",
+            "passed": true,
+            "durationMs": 0.014300000000005753
+          },
+          {
+            "name": "Pairwise P10: avery_sheet | 203DPI | TSPL | csv | 90° | EAN13",
+            "passed": true,
+            "durationMs": 0.02580000000000382
+          },
+          {
+            "name": "Pairwise P11: avery_sheet | 300DPI | ZPL | xlsx | 180° | QRCode",
+            "passed": true,
+            "durationMs": 0.013300000000000978
+          },
+          {
+            "name": "Pairwise P12: avery_sheet | 600DPI | ESCPOS | static | 270° | DataMatrix",
+            "passed": true,
+            "durationMs": 0.013199999999997658
+          },
+          {
+            "name": "Pairwise P13: continuous_roll | 300DPI | TSPL | xlsx | 0° | Code128",
+            "passed": true,
+            "durationMs": 0.008300000000005525
+          },
+          {
+            "name": "Pairwise P14: gap_roll | 203DPI | TSPL | grid | 180° | QRCode",
+            "passed": true,
+            "durationMs": 0.005800000000007799
+          },
+          {
+            "name": "Pairwise P15: black_mark_roll | 300DPI | ZPL | static | 90° | EAN13",
+            "passed": true,
+            "durationMs": 0.011800000000008026
+          },
+          {
+            "name": "Pairwise P16: avery_sheet | 203DPI | ZPL | grid | 0° | UPCA",
+            "passed": true,
+            "durationMs": 0.006200000000006867
+          },
+          {
+            "name": "Pairwise P17: continuous_roll | 600DPI | ZPL | static | 270° | Code128",
+            "passed": true,
+            "durationMs": 0.005200000000002092
+          },
+          {
+            "name": "Pairwise P18: gap_roll | 300DPI | ZPL | csv | 90° | DataMatrix",
+            "passed": true,
+            "durationMs": 0.014999999999986358
+          },
+          {
+            "name": "Pairwise P19: black_mark_roll | 203DPI | TSPL | xlsx | 180° | Code128",
+            "passed": true,
+            "durationMs": 0.00740000000000407
+          },
+          {
+            "name": "Pairwise P20: avery_sheet | 300DPI | ESCPOS | grid | 0° | QRCode",
+            "passed": true,
+            "durationMs": 0.010699999999999932
+          },
+          {
+            "name": "Pairwise P21: continuous_roll | 203DPI | ESCPOS | csv | 90° | EAN13",
+            "passed": true,
+            "durationMs": 0.012000000000000455
+          },
+          {
+            "name": "Pairwise P22: gap_roll | 600DPI | ESCPOS | xlsx | 180° | Code128",
+            "passed": true,
+            "durationMs": 0.007699999999999818
+          },
+          {
+            "name": "Pairwise P23: black_mark_roll | 600DPI | ESCPOS | static | 270° | QRCode",
+            "passed": true,
+            "durationMs": 0.0062999999999959755
+          },
+          {
+            "name": "Pairwise P24: avery_sheet | 600DPI | TSPL | grid | 0° | DataMatrix",
+            "passed": true,
+            "durationMs": 0.012000000000000455
+          },
+          {
+            "name": "Pairwise P25: continuous_roll | 300DPI | ESCPOS | grid | 90° | Code128",
+            "passed": true,
+            "durationMs": 0.007499999999993179
+          },
+          {
+            "name": "Pairwise P26: gap_roll | 203DPI | ESCPOS | static | 180° | EAN13",
+            "passed": true,
+            "durationMs": 0.00740000000000407
+          },
+          {
+            "name": "Pairwise P27: black_mark_roll | 300DPI | ESCPOS | csv | 0° | UPCA",
+            "passed": true,
+            "durationMs": 0.00539999999999452
+          },
+          {
+            "name": "Pairwise P28: avery_sheet | 203DPI | ESCPOS | xlsx | 90° | Code128",
+            "passed": true,
+            "durationMs": 0.006699999999995043
+          },
+          {
+            "name": "Pairwise P29: continuous_roll | 600DPI | TSPL | csv | 180° | QRCode",
+            "passed": true,
+            "durationMs": 0.008300000000005525
+          },
+          {
+            "name": "Pairwise P30: gap_roll | 600DPI | ZPL | grid | 270° | DataMatrix",
+            "passed": true,
+            "durationMs": 0.009699999999995157
+          },
+          {
+            "name": "Pairwise P31: avery_sheet | 300DPI | TSPL | csv | 0° | Code128",
+            "passed": true,
+            "durationMs": 0.029100000000013893
+          },
+          {
+            "name": "Pairwise P32: gap_roll | 300DPI | ZPL | formula | 0° | EAN13",
+            "passed": true,
+            "durationMs": 0.019700000000000273
+          }
+        ]
+      }
+    ],
+    "tier4": [
+      {
+        "name": "Tier 4 - Real-World Application Workflows",
+        "tests": [
+          {
+            "name": "Scenario 1: Chemical GHS Hazard Drum Labeling (TSPL)",
+            "passed": true,
+            "durationMs": 0.12229999999999563
+          },
+          {
+            "name": "Scenario 2: High-Density Electronics SMT Reel (ZPL @ 600 DPI)",
+            "passed": true,
+            "durationMs": 2.764499999999998
+          },
+          {
+            "name": "Scenario 3: Logistics Pallet Shipping with SSCC-18 (ZPL & XLSX Sync)",
+            "passed": true,
+            "durationMs": 3.108699999999999
+          },
+          {
+            "name": "Scenario 4: Retail Apparel Price Tags with Partial-Sheet Recovery (Avery A4)",
+            "passed": true,
+            "durationMs": 0.15980000000000416
+          },
+          {
+            "name": "Scenario 5: Pharmaceutical Serialization & 1-Click Audit Reprint",
+            "passed": true,
+            "durationMs": 0.20929999999999893
+          }
+        ]
+      }
+    ]
+  }
+}

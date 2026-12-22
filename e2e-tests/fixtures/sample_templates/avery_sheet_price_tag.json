@@ -1,0 +1,50 @@
+{
+  "version": "2.0.0",
+  "name": "Retail Price Tags Avery A4 (3x7)",
+  "media": {
+    "type": "avery_sheet",
+    "sheet_preset": "Avery_L7160",
+    "sheet_width_mm": 210.0,
+    "sheet_height_mm": 297.0,
+    "rows": 7,
+    "cols": 3,
+    "cell_width_mm": 63.5,
+    "cell_height_mm": 38.1,
+    "margin_top_mm": 15.1,
+    "margin_left_mm": 7.2,
+    "pitch_h_mm": 2.5,
+    "pitch_v_mm": 0.0,
+    "dpi": 300,
+    "protocol": "escpos"
+  },
+  "elements": [
+    {
+      "id": "brand_text",
+      "type": "Text",
+      "x_mm": 3.0,
+      "y_mm": 3.0,
+      "font_size_pt": 11,
+      "text": "PREMIUM APPAREL"
+    },
+    {
+      "id": "price_text",
+      "type": "Text",
+      "x_mm": 3.0,
+      "y_mm": 12.0,
+      "font_size_pt": 18,
+      "binding": "{{formatted_price}}",
+      "fallback_text": "$29.99"
+    },
+    {
+      "id": "ean_barcode",
+      "type": "Barcode",
+      "symbology": "EAN13",
+      "x_mm": 3.0,
+      "y_mm": 22.0,
+      "height_mm": 12.0,
+      "show_hri": true,
+      "binding": "{{ean_code}}",
+      "fallback_text": "4006381333931"
+    }
+  ]
+}

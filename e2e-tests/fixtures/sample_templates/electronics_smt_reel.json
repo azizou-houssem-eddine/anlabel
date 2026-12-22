@@ -1,0 +1,32 @@
+{
+  "version": "2.0.0",
+  "name": "Electronics SMT Component Reel",
+  "media": {
+    "type": "gap_roll",
+    "width_mm": 25.0,
+    "height_mm": 10.0,
+    "gap_mm": 2.0,
+    "dpi": 600,
+    "protocol": "zpl"
+  },
+  "elements": [
+    {
+      "id": "part_no",
+      "type": "Text",
+      "x_mm": 1.0,
+      "y_mm": 1.0,
+      "font_size_pt": 6,
+      "text": "STM32F407VGT6"
+    },
+    {
+      "id": "data_matrix_2d",
+      "type": "Barcode",
+      "symbology": "DataMatrix",
+      "x_mm": 15.0,
+      "y_mm": 1.5,
+      "size_mm": 7.0,
+      "binding": "{{dm_payload}}",
+      "fallback_text": "[)>*06:1PSTM32F407VGT6:Q1000:1T2604A"
+    }
+  ]
+}
