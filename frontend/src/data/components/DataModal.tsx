@@ -5,7 +5,8 @@
  * and clear data.
  */
 
-import React, { useRef, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
+import { invoke } from '@tauri-apps/api/core';
 import {
   X,
   Upload,
@@ -20,6 +21,8 @@ import { useDataStore } from '../store/dataStore';
 import { parseCsvFile } from '../importers/csvImporter';
 import { parseExcel, getExcelSheetNames } from '../importers/excelImporter';
 import { DataGrid } from './DataGrid';
+import { openDataFileDialog } from '../../archive/fileDialog';
+import { isTauriEnvironment } from '../../printing/printService';
 
 export interface DataModalProps {
   isOpen: boolean;
@@ -36,6 +39,81 @@ export const DataModal: React.FC<DataModalProps> = ({ isOpen, onClose }) => {
   const [availableSheets, setAvailableSheets] = useState<string[]>([]);
   const [selectedSheet, setSelectedSheet] = useState<string>('');
   const [currentFile, setCurrentFile] = useState<File | null>(null);
+  const [watchedPath, setWatchedPath] = useState<string | null>(null);
+
+  const loadDesktopDataFile = async (filePath: string, sheetName?: string) => {
+    setErrorMsg(null);
+    setIsLoading(true);
+    try {
+      const res = await invoke<{
+        columns?: string[];
+        rows?: Array<Record<string, string>>;
+        sheetName?: string;
+      }>('print_engine_call', {
+        method: 'data.loadSheet',
+        params: { filePath, sheetName: sheetName || null },
+      });
+      const rows = Array.isArray(res?.rows) ? res.rows : [];
+      const colNames = Array.isArray(res?.columns) && res.columns.length > 0
+        ? res.columns
+        : rows.length > 0 ? Object.keys(rows[0]) : [];
+      const columns = colNames.map((name, idx) => ({
+        id: name,
+        name,
+        displayName: name,
+        type: 'text' as const,
+        isKey: idx === 0,
+      }));
+      setDataSet({
+        id: `desktop-${Date.now()}`,
+        name: filePath.split(/[\\/]/).pop() || 'Data File',
+        sourceType: /\.csv$/i.test(filePath) ? 'csv' : 'excel',
+        columns,
+        rows,
+        totalRows: rows.length,
+      });
+      setWatchedPath(filePath);
+      await invoke('print_engine_call', { method: 'data.watchFile', params: { filePath } }).catch(() => {});
+      setSuccessMsg(`Loaded ${rows.length.toLocaleString()} rows from '${filePath}' (live sync active).`);
+    } catch (err: unknown) {
+      setErrorMsg(`Desktop data import failed: ${String(err)}`);
+    } finally {
+      setIsLoading(false);
+    }
+  };
+
+  useEffect(() => {
+    if (!isOpen || !watchedPath || !isTauriEnvironment()) return;
+    const timer = setInterval(async () => {
+      try {
+        const poll = await invoke<{ changed?: boolean }>('print_engine_call', {
+          method: 'data.pollChanges',
+          params: { filePath: watchedPath },
+        });
+        if (poll?.changed) {
+          await loadDesktopDataFile(watchedPath, selectedSheet || undefined);
+        }
+      } catch {
+        // Ignore transient poll errors
+      }
+    }, 3000);
+    return () => clearInterval(timer);
+  }, [isOpen, watchedPath, selectedSheet]);
+
+  const handleImportClick = async () => {
+    if (isTauriEnvironment()) {
+      try {
+        const filePath = await openDataFileDialog();
+        if (filePath) {
+          await loadDesktopDataFile(filePath);
+        }
+      } catch (err) {
+        setErrorMsg(`Failed to open data file dialog: ${String(err)}`);
+      }
+      return;
+    }
+    fileInputRef.current?.click();
+  };
 
   if (!isOpen) return null;
 
@@ -141,7 +219,7 @@ export const DataModal: React.FC<DataModalProps> = ({ isOpen, onClose }) => {
               className="hidden"
             />
             <button
-              onClick={() => fileInputRef.current?.click()}
+              onClick={handleImportClick}
               disabled={isLoading}
               className="px-3 py-1.5 bg-blue-600 hover:bg-blue-700 text-white rounded font-medium flex items-center space-x-1.5 transition disabled:opacity-50"
             >

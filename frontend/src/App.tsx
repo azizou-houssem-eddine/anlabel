@@ -1,16 +1,15 @@
 import React, { useEffect, useState } from "react";
-import { invoke } from "@tauri-apps/api/core";
 import {
   Printer,
-  Wifi,
-  Terminal,
-  Play,
   RefreshCw,
   Monitor,
   History,
   Sliders,
+  CheckCircle2,
+  AlertCircle,
 } from "lucide-react";
-import { DiscoveredPrinter, PrintJobResult, SocketPrintResult } from "./types/printer";
+import { DiscoveredPrinter } from "./printing/types";
+import { printService } from "./printing/printService";
 import { Toolbar, KonvaCanvas, ObjectPropertiesPanel, useCanvasStore } from "./canvas";
 import { DataGrid } from "./data/components/DataGrid";
 import { OperatorStation, useOperatorStore } from "./operator";
@@ -20,17 +19,14 @@ export const App: React.FC = () => {
   const [printers, setPrinters] = useState<DiscoveredPrinter[]>([]);
   const [selectedPrinter, setSelectedPrinter] = useState<string>("");
   const [loadingPrinters, setLoadingPrinters] = useState<boolean>(false);
-  const [activeTab, setActiveTab] = useState<"designer" | "inspector" | "operator" | "history">("designer");
+  const [activeTab, setActiveTab] = useState<"designer" | "operator" | "history">("designer");
   const [rightPanelTab, setRightPanelTab] = useState<"properties" | "hardware">("properties");
   const selectedIds = useCanvasStore((s) => s.selectedIds);
   const isKioskMode = useOperatorStore((s) => s.isKioskMode);
   const setKioskMode = useOperatorStore((s) => s.setKioskMode);
-  const [directIp, setDirectIp] = useState<string>("192.168.1.200");
-  const [directPort, setDirectPort] = useState<number>(9100);
+  const [engineInfo, setEngineInfo] = useState<{ engine: string; version: string; framework: string; capabilities: string[] } | null>(null);
+  const [engineError, setEngineError] = useState<string | null>(null);
   const [logOutput, setLogOutput] = useState<string[]>([]);
-  const [commandPayload, setCommandPayload] = useState<string>(
-    "SIZE 40 mm, 30 mm\r\nGAP 2 mm, 0\r\nCLS\r\nTEXT 50,50,\"3\",0,1,1,\"ANLABEL TEST\"\r\nPRINT 1,1\r\n"
-  );
 
   // Auto-switch to properties panel when an object is selected in designer view
   useEffect(() => {
@@ -46,9 +42,14 @@ export const App: React.FC = () => {
 
   const fetchPrinters = async () => {
     setLoadingPrinters(true);
-    appendLog("Scanning Windows WinSpool printer queues...");
+    setEngineError(null);
+    appendLog("Querying ANLAbel.PrintEngine for Windows printer queues...");
     try {
-      const result = await invoke<DiscoveredPrinter[]>("get_system_printers");
+      const [info, result] = await Promise.all([
+        printService.getEngineInfo().catch(() => null),
+        printService.discoverPrinters(),
+      ]);
+      setEngineInfo(info);
       setPrinters(result);
       if (result.length > 0) {
         const defaultP = result.find((p) => p.isDefault) || result[0];
@@ -58,7 +59,9 @@ export const App: React.FC = () => {
         appendLog("No Windows printer queues discovered.");
       }
     } catch (err: unknown) {
-      appendLog(`Error querying printers: ${String(err)}`);
+      const msg = String(err);
+      setEngineError(msg);
+      appendLog(`Error querying printers: ${msg}`);
     } finally {
       setLoadingPrinters(false);
     }
@@ -73,48 +76,6 @@ export const App: React.FC = () => {
     return <OperatorStation onExitKiosk={() => { setKioskMode(false); setActiveTab("designer"); }} />;
   }
 
-  const handleTestSpoolPrint = async () => {
-    if (!selectedPrinter) {
-      appendLog("Warning: No printer selected.");
-      return;
-    }
-    appendLog(`Dispatching RAW spool job to [${selectedPrinter}]...`);
-    try {
-      const encoder = new TextEncoder();
-      const rawBytes = Array.from(encoder.encode(commandPayload));
-      const res = await invoke<PrintJobResult>("print_raw_spool", {
-        request: {
-          printerName: selectedPrinter,
-          docName: "ANLAbel RAW Spool Test",
-          payload: rawBytes,
-        },
-      });
-      appendLog(`Spool success: Job #${res.jobId}, wrote ${res.bytesWritten} bytes.`);
-    } catch (err: unknown) {
-      appendLog(`Spool failure: ${String(err)}`);
-    }
-  };
-
-  const handleTestSocketPrint = async () => {
-    appendLog(`Connecting to direct TCP socket ${directIp}:${directPort}...`);
-    try {
-      const encoder = new TextEncoder();
-      const rawBytes = Array.from(encoder.encode(commandPayload));
-      const res = await invoke<SocketPrintResult>("print_raw_socket", {
-        request: {
-          host: directIp,
-          port: directPort,
-          connectTimeoutMs: 3000,
-          writeTimeoutMs: 5000,
-          payload: rawBytes,
-        },
-      });
-      appendLog(`Socket print success: wrote ${res.bytesSent} bytes in ${res.durationMs}ms.`);
-    } catch (err: unknown) {
-      appendLog(`Socket failure: ${String(err)}`);
-    }
-  };
-
   return (
     <div className="flex flex-col h-screen bg-slate-100 text-slate-800">
       {/* Top Application Bar */}
@@ -125,7 +86,7 @@ export const App: React.FC = () => {
           </div>
           <div>
             <h1 className="font-semibold text-slate-900 leading-tight">ANLAbel Desktop</h1>
-            <p className="text-xs text-slate-500">Tauri v2 + Native WinSpool / TCP 9100 Engine</p>
+            <p className="text-xs text-slate-500">Tauri v2 + ANLAbel.PrintEngine Sidecar</p>
           </div>
         </div>
 
@@ -138,14 +99,6 @@ export const App: React.FC = () => {
             }`}
           >
             Design Canvas
-          </button>
-          <button
-            onClick={() => setActiveTab("inspector")}
-            className={`px-3 py-1.5 rounded transition ${
-              activeTab === "inspector" ? "bg-white text-blue-600 shadow-sm" : "text-slate-600 hover:text-slate-900"
-            }`}
-          >
-            Live Command Stream
           </button>
           <button
             onClick={() => {
@@ -209,24 +162,6 @@ export const App: React.FC = () => {
             </div>
           )}
 
-          {activeTab === "inspector" && (
-            <div className="flex-1 flex flex-col bg-white border border-slate-200 rounded-lg p-4 shadow-sm">
-              <div className="flex items-center justify-between pb-3 border-b border-slate-200 mb-3">
-                <div className="flex items-center space-x-2">
-                  <Terminal className="w-4 h-4 text-slate-600" />
-                  <span className="font-medium text-xs text-slate-700">RAW Command Payload Editor</span>
-                </div>
-                <span className="text-xs text-slate-400">{commandPayload.length} bytes</span>
-              </div>
-              <textarea
-                value={commandPayload}
-                onChange={(e) => setCommandPayload(e.target.value)}
-                className="flex-1 font-mono text-xs bg-slate-900 text-emerald-400 p-3 rounded border border-slate-700 focus:outline-none resize-none"
-                spellCheck={false}
-              />
-            </div>
-          )}
-
           {activeTab === "operator" && (
             <div className="flex-1 flex flex-col overflow-hidden">
               <OperatorStation onExitKiosk={() => setActiveTab("designer")} />
@@ -276,72 +211,32 @@ export const App: React.FC = () => {
           ) : (
             <div className="flex-1 flex flex-col p-4 overflow-y-auto">
               <h3 className="font-semibold text-xs text-slate-900 uppercase tracking-wider mb-3">
-                Hardware Dispatch Controls
+                Print Engine Status
               </h3>
 
-              {/* Win32 RAW Spooler Action Card */}
-              <div className="p-3 bg-slate-50 border border-slate-200 rounded-md mb-3">
-                <div className="flex items-center justify-between mb-2">
+              {/* Read-only Sidecar Status Card */}
+              <div className="p-3 bg-slate-50 border border-slate-200 rounded-md mb-3 space-y-2">
+                <div className="flex items-center justify-between">
                   <span className="text-xs font-semibold text-slate-700 flex items-center">
-                    <Printer className="w-3.5 h-3.5 mr-1.5 text-blue-600" /> WinSpool RAW Queue
+                    {engineError ? (
+                      <AlertCircle className="w-3.5 h-3.5 mr-1.5 text-red-600" />
+                    ) : (
+                      <CheckCircle2 className="w-3.5 h-3.5 mr-1.5 text-emerald-600" />
+                    )}
+                    {engineInfo ? `${engineInfo.engine} v${engineInfo.version}` : "ANLAbel.PrintEngine"}
                   </span>
-                  <span className="text-[10px] bg-blue-100 text-blue-700 px-1.5 py-0.5 rounded font-mono">
-                    winspool.drv
-                  </span>
-                </div>
-                <p className="text-[11px] text-slate-500 mb-2">
-                  Bypasses GDI raster driver. Sends raw TSPL/ZPL/ESC-POS directly to queue.
-                </p>
-                <button
-                  onClick={handleTestSpoolPrint}
-                  disabled={!selectedPrinter}
-                  className="w-full bg-blue-600 hover:bg-blue-700 text-white font-medium py-1.5 px-3 rounded text-xs flex items-center justify-center space-x-1.5 transition disabled:opacity-50"
-                >
-                  <Play className="w-3.5 h-3.5" />
-                  <span>Send RAW to Selected Queue</span>
-                </button>
-              </div>
-
-              {/* Direct TCP Port 9100 Socket Action Card */}
-              <div className="p-3 bg-slate-50 border border-slate-200 rounded-md mb-3">
-                <div className="flex items-center justify-between mb-2">
-                  <span className="text-xs font-semibold text-slate-700 flex items-center">
-                    <Wifi className="w-3.5 h-3.5 mr-1.5 text-emerald-600" /> Direct TCP Socket
-                  </span>
-                  <span className="text-[10px] bg-emerald-100 text-emerald-700 px-1.5 py-0.5 rounded font-mono">
-                    Port 9100
+                  <span className="text-[10px] bg-slate-200 text-slate-700 px-1.5 py-0.5 rounded font-mono">
+                    {engineInfo?.framework || "JSON-RPC"}
                   </span>
                 </div>
-                <div className="grid grid-cols-3 gap-2 mb-2">
-                  <div className="col-span-2">
-                    <label className="text-[10px] text-slate-500 block mb-0.5">Printer IP</label>
-                    <input
-                      type="text"
-                      value={directIp}
-                      onChange={(e) => setDirectIp(e.target.value)}
-                      className="w-full text-xs font-mono border border-slate-300 rounded px-2 py-1 bg-white focus:outline-none"
-                    />
-                  </div>
-                  <div>
-                    <label className="text-[10px] text-slate-500 block mb-0.5">Port</label>
-                    <input
-                      type="number"
-                      value={directPort}
-                      onChange={(e) => {
-                        const val = parseInt(e.target.value, 10);
-                        setDirectPort(isNaN(val) ? 9100 : Math.max(1, Math.min(65535, val)));
-                      }}
-                      className="w-full text-xs font-mono border border-slate-300 rounded px-2 py-1 bg-white focus:outline-none"
-                    />
-                  </div>
-                </div>
-                <button
-                  onClick={handleTestSocketPrint}
-                  className="w-full bg-emerald-600 hover:bg-emerald-700 text-white font-medium py-1.5 px-3 rounded text-xs flex items-center justify-center space-x-1.5 transition"
-                >
-                  <Play className="w-3.5 h-3.5" />
-                  <span>Transmit via Raw Socket</span>
-                </button>
+                {engineError ? (
+                  <p className="text-[11px] text-red-600 break-words">{engineError}</p>
+                ) : (
+                  <p className="text-[11px] text-slate-600">
+                    {printers.length} Windows print queue{printers.length === 1 ? "" : "s"} discovered.
+                    {engineInfo ? ` ${engineInfo.capabilities.length} RPC methods active.` : ""}
+                  </p>
+                )}
               </div>
 
               {/* Engine Output Console */}

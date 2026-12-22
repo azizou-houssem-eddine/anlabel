@@ -9,6 +9,7 @@
  */
 
 import { create } from 'zustand';
+import { invoke } from '@tauri-apps/api/core';
 import {
   AuditLogEntry,
   HistoryFilterCriteria,
@@ -98,6 +99,15 @@ export class HistoryStorageService {
   }
 
   public async getAllEntries(): Promise<AuditLogEntry[]> {
+    if (typeof window !== 'undefined' && '__TAURI_INTERNALS__' in window) {
+      const res = await invoke<{ items?: AuditLogEntry[]; entries?: AuditLogEntry[] }>('print_engine_call', {
+        method: 'history.query',
+        params: { page: 1, pageSize: DEFAULT_MAX_CAP },
+      });
+      const list = res?.items ?? res?.entries;
+      return Array.isArray(list) ? list : [];
+    }
+
     const db = await this.getDb();
     if (db) {
       return new Promise((resolve) => {
@@ -192,6 +202,14 @@ export class HistoryStorageService {
   }
 
   public async clearAll(): Promise<void> {
+    if (typeof window !== 'undefined' && '__TAURI_INTERNALS__' in window) {
+      await invoke('print_engine_call', {
+        method: 'history.clear',
+        params: {},
+      });
+      return;
+    }
+
     const db = await this.getDb();
     if (db) {
       return new Promise((resolve, reject) => {
@@ -498,6 +516,33 @@ export const useHistoryStore = create<HistoryStoreState>((set, get) => ({
       const { printService } = await import('../../printing/printService');
 
       // Dispatch print execution
+      // In Tauri desktop mode, delegate 1-click reprint to C# PrintEngine sidecar
+      if (typeof window !== 'undefined' && '__TAURI_INTERNALS__' in window) {
+        const sidecarReprint = await invoke<{
+          isSuccess?: boolean;
+          newEntryId?: string;
+          spoolJobId?: number | null;
+          errorMessage?: string;
+        }>('print_engine_call', {
+          method: 'history.reprint',
+          params: {
+            id: original.id,
+            printerName: targetPrinter,
+            copies: targetCopies,
+            reason: options?.reason || 'Operator 1-Click Re-Print',
+          },
+        });
+        await get().initHistory();
+        set({ reprintingId: null });
+        return {
+          isSuccess: sidecarReprint?.isSuccess !== false,
+          newAuditEntryId: sidecarReprint?.newEntryId,
+          newSpoolJobId: sidecarReprint?.spoolJobId ?? null,
+          errorMessage: sidecarReprint?.errorMessage,
+          durationMs: Math.round(performance.now() - started),
+        };
+      }
+
       const printResult = await printService.executePrint({
         template: original.payloadSnapshot.template,
         rows: recordsToPrint.length > 0 ? (recordsToPrint as Array<Record<string, string>>) : undefined,

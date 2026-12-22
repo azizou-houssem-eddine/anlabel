@@ -4,11 +4,11 @@
  */
 
 import { create } from 'zustand';
-import { invoke } from '@tauri-apps/api/core';
-import { DiscoveredPrinter } from '../../types/printer';
+import { getCurrentWindow } from '@tauri-apps/api/window';
+import { DiscoveredPrinter } from '../../printing/types';
 import { useDataStore } from '../../data/store/dataStore';
 import { useCanvasStore } from '../../canvas/store/canvasStore';
-import { printService } from '../../printing/printService';
+import { isTauriEnvironment, printService } from '../../printing/printService';
 
 export type PrintStatus = 'idle' | 'spooling' | 'printed' | 'error';
 export type ScanMatchStatus = 'idle' | 'searching' | 'found' | 'not_found';
@@ -220,8 +220,15 @@ export const useOperatorStore = create<OperatorState>((set, get) => ({
   setIsFullscreen: (enabled) => set({ isFullscreen: enabled }),
 
   toggleFullscreen: async () => {
-    if (typeof document === 'undefined') return;
     try {
+      if (isTauriEnvironment()) {
+        const win = getCurrentWindow();
+        const current = await win.isFullscreen();
+        await win.setFullscreen(!current);
+        set({ isFullscreen: !current });
+        return;
+      }
+      if (typeof document === 'undefined') return;
       if (!document.fullscreenElement) {
         await document.documentElement.requestFullscreen();
         set({ isFullscreen: true });
@@ -294,60 +301,23 @@ export const useOperatorStore = create<OperatorState>((set, get) => ({
   fetchPrinters: async () => {
     set({ isLoadingPrinters: true });
     try {
-      const isTauri = typeof window !== 'undefined' && '__TAURI_INTERNALS__' in window;
-      if (isTauri) {
-        const queues = await invoke<DiscoveredPrinter[]>('get_system_printers');
-        if (Array.isArray(queues) && queues.length > 0) {
-          const current = get().selectedPrinter;
-          const exists = queues.some((q) => q.name === current);
-          const defaultQueue = exists
-            ? current
-            : queues.find((q) => q.isDefault)?.name || queues[0].name;
-          set({
-            availablePrinters: queues,
-            selectedPrinter: defaultQueue,
-          });
-        }
+      const queues = await printService.discoverPrinters();
+      if (Array.isArray(queues) && queues.length > 0) {
+        const current = get().selectedPrinter;
+        const exists = queues.some((q) => q.name === current);
+        const defaultQueue = exists
+          ? current
+          : queues.find((q) => q.isDefault)?.name || queues[0].name;
+        set({
+          availablePrinters: queues,
+          selectedPrinter: defaultQueue,
+        });
       } else {
-        // Fallback for browser/mock environments
-        const mockPrinters: DiscoveredPrinter[] = [
-          {
-            name: 'Zebra ZD421 (300 DPI)',
-            isDefault: true,
-            isNetwork: true,
-            portName: '192.168.1.150:9100',
-            driverName: 'ZDesigner ZD421-300dpi ZPL',
-            status: 'Ready',
-            serverName: null,
-          },
-          {
-            name: 'TSC TE200 (203 DPI)',
-            isDefault: false,
-            isNetwork: false,
-            portName: 'USB001',
-            driverName: 'TSC TE200',
-            status: 'Ready',
-            serverName: null,
-          },
-          {
-            name: 'Citizen CL-S631 (300 DPI)',
-            isDefault: false,
-            isNetwork: false,
-            portName: 'USB002',
-            driverName: 'Citizen CL-S631',
-            status: 'Ready',
-            serverName: null,
-          },
-        ];
-        if (!get().selectedPrinter) {
-          set({
-            availablePrinters: mockPrinters,
-            selectedPrinter: mockPrinters[0].name,
-          });
-        }
+        set({ availablePrinters: [] });
       }
     } catch (err) {
       console.warn('Failed to query printer queues:', err);
+      set({ errorMessage: `Printer discovery failed: ${String(err)}` });
     } finally {
       set({ isLoadingPrinters: false });
     }

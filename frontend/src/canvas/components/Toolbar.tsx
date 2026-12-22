@@ -35,6 +35,7 @@ import {
   Monitor,
   History,
   RotateCw,
+  Eye,
 } from 'lucide-react';
 import { useCanvasStore } from '../store/canvasStore';
 import { createDefaultText, createDefaultTextBox } from '../text/TextDefaults';
@@ -50,11 +51,13 @@ import { printService } from '../../printing/printService';
 import { usePrinterStore } from '../../printing/printerStore';
 import { useOperatorStore } from '../../operator/store/operatorStore';
 import { useHistoryStore } from '../../history/store/historyStore';
+import { PrintPreviewModal } from '../../printing/PrintPreviewModal';
 
 export const Toolbar: React.FC = () => {
   const store = useCanvasStore();
   const fileInputRef = useRef<HTMLInputElement | null>(null);
   const [isDataModalOpen, setIsDataModalOpen] = React.useState(false);
+  const [isPreviewModalOpen, setIsPreviewModalOpen] = React.useState(false);
   const [isPrinting, setIsPrinting] = React.useState(false);
 
   const handleOpenLblz = async () => {
@@ -70,7 +73,14 @@ export const Toolbar: React.FC = () => {
 
   const handleSaveLblz = async () => {
     try {
-      await saveTemplateFileDialog(store.template, null, store.template.name || 'template');
+      let thumbBlob: Blob | null = null;
+      const canvasEl = document.querySelector('canvas');
+      if (canvasEl) {
+        thumbBlob = await new Promise<Blob | null>((resolve) =>
+          canvasEl.toBlob((b) => resolve(b), 'image/png')
+        );
+      }
+      await saveTemplateFileDialog(store.template, thumbBlob, store.template.name || 'template');
     } catch (err) {
       console.error('Failed to save .lblz archive:', err);
     }
@@ -807,6 +817,13 @@ export const Toolbar: React.FC = () => {
         >
           <Maximize2 className="w-3.5 h-3.5" />
         </button>
+        <button
+          onClick={() => setIsPreviewModalOpen(true)}
+          className="p-1.5 hover:bg-slate-100 rounded text-blue-600 transition"
+          title="300 DPI C# Print Preview"
+        >
+          <Eye className="w-3.5 h-3.5" />
+        </button>
       </div>
     </div>
 
@@ -842,6 +859,14 @@ export const Toolbar: React.FC = () => {
     <DataModal
       isOpen={isDataModalOpen}
       onClose={() => setIsDataModalOpen(false)}
+    />
+
+    <PrintPreviewModal
+      isOpen={isPreviewModalOpen}
+      onClose={() => setIsPreviewModalOpen(false)}
+      template={store.template}
+      activeRow={useDataStore.getState().getActiveRecord()}
+      printerName={usePrinterStore.getState().selectedPrinterName || ''}
     />
   </>
   );

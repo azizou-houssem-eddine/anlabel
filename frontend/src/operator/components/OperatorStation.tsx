@@ -31,6 +31,7 @@ import { useDataStore } from '../../data/store/dataStore';
 import { KonvaCanvas } from '../../canvas/components/KonvaCanvas';
 import { ScannerListener } from './ScannerListener';
 import { TouchKeypad } from './TouchKeypad';
+import { loadStoredPinRecord, verifyPinRecord, PIN_POLICY } from '../pinSecurity';
 
 interface OperatorStationProps {
   onExitKiosk?: () => void;
@@ -39,6 +40,11 @@ interface OperatorStationProps {
 export const OperatorStation: React.FC<OperatorStationProps> = ({ onExitKiosk }) => {
   const previewContainerRef = useRef<HTMLDivElement | null>(null);
   const [showExitConfirm, setShowExitConfirm] = useState(false);
+  const [pinInput, setPinInput] = useState('');
+  const [pinError, setPinError] = useState<string | null>(null);
+  const [failedPinAttempts, setFailedPinAttempts] = useState(0);
+  const [pinLockedUntil, setPinLockedUntil] = useState<number>(0);
+  const hasSupervisorPin = Boolean(loadStoredPinRecord());
 
   const {
     isFullscreen,
@@ -97,8 +103,31 @@ export const OperatorStation: React.FC<OperatorStationProps> = ({ onExitKiosk })
     };
   }, [zoomToFit, template.widthMm, template.heightMm]);
 
-  // Handle Exit Kiosk
-  const handleExit = () => {
+  // Handle Exit Kiosk (enforces Supervisor PIN when configured)
+  const handleExit = async () => {
+    const storedPin = loadStoredPinRecord();
+    if (storedPin) {
+      if (Date.now() < pinLockedUntil) {
+        const secs = Math.ceil((pinLockedUntil - Date.now()) / 1000);
+        setPinError(`Too many failed attempts. Try again in ${secs}s.`);
+        return;
+      }
+      const ok = await verifyPinRecord(pinInput, storedPin);
+      if (!ok) {
+        const nextAttempts = failedPinAttempts + 1;
+        setFailedPinAttempts(nextAttempts);
+        if (nextAttempts >= PIN_POLICY.MAX_FAILED_ATTEMPTS) {
+          setPinLockedUntil(Date.now() + PIN_POLICY.LOCKOUT_MS);
+          setFailedPinAttempts(0);
+          setPinError('PIN locked for 60 seconds after 5 failed attempts.');
+        } else {
+          setPinError(`Invalid Supervisor PIN (${nextAttempts}/${PIN_POLICY.MAX_FAILED_ATTEMPTS}).`);
+        }
+        return;
+      }
+    }
+    setPinInput('');
+    setPinError(null);
     setKioskMode(false);
     if (onExitKiosk) {
       onExitKiosk();
@@ -437,9 +466,28 @@ export const OperatorStation: React.FC<OperatorStationProps> = ({ onExitKiosk })
             <div>
               <h2 className="text-lg font-bold text-white">Exit Operator Station?</h2>
               <p className="text-xs text-slate-400 mt-1">
-                Returning to Designer mode will re-enable visual editing tools and template modifications.
+                {hasSupervisorPin
+                  ? 'Enter Supervisor PIN to return to Designer mode.'
+                  : 'Returning to Designer mode will re-enable visual editing tools and template modifications.'}
               </p>
             </div>
+
+            {hasSupervisorPin && (
+              <div className="space-y-2 text-left">
+                <input
+                  type="password"
+                  inputMode="numeric"
+                  value={pinInput}
+                  onChange={(e) => {
+                    setPinInput(e.target.value);
+                    setPinError(null);
+                  }}
+                  placeholder="Supervisor PIN"
+                  className="w-full h-11 px-3 rounded-xl bg-slate-950 border border-slate-700 text-white text-center tracking-widest font-mono focus:outline-none focus:ring-2 focus:ring-rose-500"
+                />
+                {pinError && <p className="text-xs text-rose-400 text-center">{pinError}</p>}
+              </div>
+            )}
 
             <div className="grid grid-cols-2 gap-3 pt-2">
               <button

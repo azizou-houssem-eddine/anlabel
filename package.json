@@ -1,9 +1,12 @@
 {
   "name": "anlabel",
+  "version": "2.0.0",
   "private": true,
   "scripts": {
     "dev": "npm --prefix frontend run dev",
     "build": "npm --prefix frontend run build",
+    "test": "npm --prefix frontend run test",
+    "test:sidecar": "node scripts/Test-SidecarUseCases.mjs",
     "tauri": "npm --prefix frontend run tauri"
   }
 }

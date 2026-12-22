@@ -1,59 +1,43 @@
-pub mod models;
-pub mod network;
-pub mod spooler;
+pub mod dialogs;
+pub mod sidecar;
 
-use models::print::{
-    DiscoveredPrinter, PrintJobResult, SocketPrintRequest, SocketPrintResult, SpoolPrintRequest,
-};
-use network::DirectSocketEngine;
-use spooler::WinSpoolEngine;
+use sidecar::EngineClient;
+use std::sync::Arc;
+use tauri::RunEvent;
 
-/// Enumerates all local and network Windows printer queues.
-/// Dispatches via spawn_blocking to prevent blocking the async runtime.
 #[tauri::command]
-async fn get_system_printers() -> Result<Vec<DiscoveredPrinter>, String> {
-    tokio::task::spawn_blocking(|| {
-        WinSpoolEngine::enumerate_printers().map_err(|err| err.to_string())
-    })
-    .await
-    .map_err(|join_err| format!("Spooler task execution failed: {}", join_err))?
-}
-
-/// Spools a raw command byte stream directly to a named Windows printer queue.
-/// Dispatches via spawn_blocking to handle blocking winspool.drv I/O.
-#[tauri::command]
-async fn print_raw_spool(request: SpoolPrintRequest) -> Result<PrintJobResult, String> {
-    tokio::task::spawn_blocking(move || {
-        WinSpoolEngine::write_raw_job(
-            &request.printer_name,
-            &request.doc_name,
-            &request.payload,
-        )
-        .map_err(|err| err.to_string())
-    })
-    .await
-    .map_err(|join_err| format!("Spooler task execution failed: {}", join_err))?
-}
-
-/// Streams raw command bytes directly over TCP to a network printer (port 9100).
-/// Runs natively within Tokio async runtime with configurable timeouts.
-#[tauri::command]
-async fn print_raw_socket(request: SocketPrintRequest) -> Result<SocketPrintResult, String> {
-    DirectSocketEngine::print_socket(&request)
+async fn print_engine_call(
+    engine: tauri::State<'_, Arc<EngineClient>>,
+    method: String,
+    params: Option<serde_json::Value>,
+) -> Result<serde_json::Value, String> {
+    let client = Arc::clone(&engine);
+    let params = params.unwrap_or_else(|| serde_json::json!({}));
+    tauri::async_runtime::spawn_blocking(move || client.call(&method, params))
         .await
-        .map_err(|err| err.to_string())
+        .map_err(|err| format!("Print engine task failed: {err}"))?
 }
 
-/// Tauri v2 Application entry and command registration
+/// Tauri v2 application entry and command registration.
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
 pub fn run() {
-    tauri::Builder::default()
-        .plugin(tauri_plugin_shell::init())
+    let engine = Arc::new(EngineClient::from_env());
+
+    let app = tauri::Builder::default()
+        .plugin(tauri_plugin_dialog::init())
+        .manage(Arc::clone(&engine))
         .invoke_handler(tauri::generate_handler![
-            get_system_printers,
-            print_raw_spool,
-            print_raw_socket,
+            print_engine_call,
+            dialogs::open_template_file_dialog,
+            dialogs::save_template_file_dialog,
+            dialogs::open_data_file_dialog,
         ])
-        .run(tauri::generate_context!())
+        .build(tauri::generate_context!())
         .expect("Error occurred while initializing ANLAbel Tauri application");
+
+    app.run(move |_app_handle, event| {
+        if let RunEvent::Exit = event {
+            engine.shutdown();
+        }
+    });
 }

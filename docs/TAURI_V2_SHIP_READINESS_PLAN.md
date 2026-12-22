@@ -67,17 +67,17 @@ The Tauri v2 desktop app is shippable when a clean Windows 10/11 x64 machine can
 ## 4. Workstreams and Tasks
 
 ### WS1 — Rust sidecar bridge (critical path)
-- [ ] `src-tauri/src/sidecar.rs`: `EngineClient` managing child process (`std::process::Command`, `CREATE_NO_WINDOW`), UTF-8 line-delimited JSON-RPC 2.0, request IDs, serialized mutex around write+read, timeouts (`system.ping` 5 s, `printer.discover` 15 s, `print.preflight`/`preview` 60 s, `print.dispatch` 10 min, `print.monitorSpool` 15 s, `data.*` 60 s, default 30 s), lazy spawn, kill+reset on timeout/EOF, stderr captured to app log, graceful `system.shutdown` on exit.
-- [ ] Sidecar path resolution: `ANLABEL_PRINT_ENGINE_PATH` env override → next to current exe (`ANLAbel.PrintEngine.exe`) → dev fallbacks (`src-tauri/binaries/ANLAbel.PrintEngine-x86_64-pc-windows-msvc.exe`, `src/ANLAbel.PrintEngine/bin/...`).
-- [ ] Register `print_engine_call(method, params) -> Result<serde_json::Value, String>` in `lib.rs`; map JSON-RPC `error` to `Err(message)`.
-- [ ] Remove `print_raw_spool`, `print_raw_socket`, `get_system_printers` commands and delete `src-tauri/src/network`, `src-tauri/src/spooler`, raw `models/print.rs`, `tests/adversarial_network_tests.rs`; drop `windows`, `thiserror`, `tauri-plugin-shell` deps.
-- [ ] Rust tests (`src-tauri/tests/sidecar_bridge_tests.rs` + unit tests): fake Node engine covering success, JSON-RPC error mapping, timeout+kill+respawn, crash/EOF recovery, sequential concurrency, large payload (≥1 MB), missing binary error. CI installs Node before `cargo test`.
+- [x] `src-tauri/src/sidecar.rs`: `EngineClient` managing child process (`std::process::Command`, `CREATE_NO_WINDOW`), UTF-8 line-delimited JSON-RPC 2.0, request IDs, serialized mutex around write+read, timeouts (`system.ping` 5 s, `printer.discover` 15 s, `print.preflight`/`preview` 60 s, `print.dispatch` 10 min, `print.monitorSpool` 15 s, `data.*` 60 s, default 30 s), lazy spawn, kill+reset on timeout/EOF, stderr captured to app log, graceful `system.shutdown` on exit.
+- [x] Sidecar path resolution: `ANLABEL_PRINT_ENGINE_PATH` env override → next to current exe (`ANLAbel.PrintEngine.exe`) → dev fallbacks (`src-tauri/binaries/ANLAbel.PrintEngine-x86_64-pc-windows-msvc.exe`, `src/ANLAbel.PrintEngine/bin/...`).
+- [x] Register `print_engine_call(method, params) -> Result<serde_json::Value, String>` in `lib.rs`; map JSON-RPC `error` to `Err(message)`.
+- [x] Remove `print_raw_spool`, `print_raw_socket`, `get_system_printers` commands and delete `src-tauri/src/network`, `src-tauri/src/spooler`, raw `models/print.rs`, `tests/adversarial_network_tests.rs`; drop `windows`, `thiserror`, `tauri-plugin-shell` deps.
+- [x] Rust tests (`src-tauri/tests/sidecar_bridge_tests.rs` + unit tests): fake Node engine covering success, JSON-RPC error mapping, timeout+kill+respawn, crash/EOF recovery, sequential concurrency, large payload (≥1 MB), missing binary error. CI installs Node before `cargo test`.
 
 ### WS2 — Sidecar packaging & Tauri config
-- [ ] Add `src/ANLAbel.PrintEngine/ANLAbel.PrintEngine.csproj` to `ANLAbel.slnx` (CI compiles it).
-- [ ] `scripts/Build-Sidecar.ps1`: `dotnet publish src/ANLAbel.PrintEngine -c Release -r win-x64 --self-contained true -p:PublishSingleFile=true -p:IncludeNativeLibrariesForSelfExtract=true -p:DebugType=none -o src-tauri/binaries`, rename to `ANLAbel.PrintEngine-x86_64-pc-windows-msvc.exe`; ignore generated binary in `.gitignore`.
-- [ ] `tauri.conf.json`: version `2.0.0`, `bundle.externalBin: ["binaries/ANLAbel.PrintEngine"]`, targets `["nsis", "msi"]`, full icon set, publisher/copyright/license, `webviewInstallMode: downloadBootstrapper`, NSIS currentUser install mode, `.lblz`/`.anlabel` hints.
-- [ ] Add strict CSP (`default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self' ipc: http://ipc.localhost`) and remove `shell:default` capability.
+- [x] Add `src/ANLAbel.PrintEngine/ANLAbel.PrintEngine.csproj` to `ANLAbel.slnx` (CI compiles it).
+- [x] `scripts/Build-Sidecar.ps1`: `dotnet publish src/ANLAbel.PrintEngine -c Release -r win-x64 --self-contained true -p:PublishSingleFile=true -p:IncludeNativeLibrariesForSelfExtract=true -p:DebugType=none -o src-tauri/binaries`, rename to `ANLAbel.PrintEngine-x86_64-pc-windows-msvc.exe`; ignore generated binary in `.gitignore`.
+- [x] `tauri.conf.json`: version `2.0.0`, `bundle.externalBin: ["binaries/ANLAbel.PrintEngine"]`, targets `["nsis", "msi"]`, full icon set, publisher/copyright/license, `webviewInstallMode: downloadBootstrapper`, NSIS currentUser install mode, `.lblz`/`.anlabel` hints.
+- [x] Add strict CSP (`default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self' ipc: http://ipc.localhost`) and remove `shell:default` capability.
 - [ ] Verify installer contains sidecar; works from paths with spaces and non-ASCII.
 
 ### WS3 — Native dialogs & archive completeness

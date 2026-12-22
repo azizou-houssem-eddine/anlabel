@@ -93,66 +93,86 @@ export class PrintService {
    * Discovers available printer queues on the system.
    * Tries C# ANLAbel.PrintEngine -> Tauri WinSpoolEngine -> Browser Mock.
    */
+  public async getEngineInfo(): Promise<{
+    engine: string;
+    version: string;
+    framework: string;
+    capabilities: string[];
+  } | null> {
+    if (!isTauriEnvironment()) {
+      return null;
+    }
+    return await invoke('print_engine_call', {
+      method: 'system.info',
+      params: {},
+    });
+  }
+
+  public async previewRaster(
+    template: LabelTemplate,
+    row?: Record<string, string> | DataRow | null,
+    pageNumber: number = 1,
+    printerName?: string
+  ): Promise<{
+    pngBase64: string;
+    pixelWidth: number;
+    pixelHeight: number;
+    dpiX: number;
+    dpiY: number;
+    documentHash: string;
+    outputContractHash: string;
+    sceneHash?: string;
+    pngSha256?: string;
+  }> {
+    if (!isTauriEnvironment()) {
+      throw new Error('C# raster preview is only available in desktop mode.');
+    }
+    return await invoke('print_engine_call', {
+      method: 'print.previewRaster',
+      params: {
+        template,
+        row: row ?? null,
+        pageNumber,
+        printerName: printerName || null,
+      },
+    });
+  }
+
   public async discoverPrinters(): Promise<DiscoveredPrinter[]> {
     if (isTauriEnvironment()) {
-      // 1. Attempt C# Sidecar discovery via JSON-RPC if sidecar command registered
-      try {
-        const sidecarRes = await invoke<{
-          printers?: Array<{
-            name: string;
-            driverName: string;
-            isDefault: boolean;
-            paperSizes?: Array<{ name: string; widthMm: number; heightMm: number }>;
-          }>;
-          errorMessage?: string;
-        }>('print_engine_call', {
-          method: 'printer.discover',
-          params: {},
-        });
-
-        if (sidecarRes?.printers && sidecarRes.printers.length > 0) {
-          return sidecarRes.printers.map((p) => ({
-            name: p.name,
-            driverName: p.driverName || 'Windows Generic Spooler',
-            isDefault: p.isDefault,
-            status: 'Ready',
-            portName: 'winspool',
-            paperSizes: p.paperSizes,
-          }));
-        }
-      } catch (sidecarErr) {
-        // C# sidecar call might not be registered or running; fall through to native Tauri
-      }
-
-      // 2. Fallback to Tauri native winspool.drv enumerator
-      try {
-        const nativePrinters = await invoke<Array<{
+      const sidecarRes = await invoke<{
+        isSuccess?: boolean;
+        printers?: Array<{
           name: string;
-          isDefault: boolean;
-          isNetwork: boolean;
-          portName: string;
           driverName: string;
-          status: string;
-          serverName?: string | null;
-        }>>('get_system_printers');
+          isDefault: boolean;
+          isNetwork?: boolean;
+          portName?: string;
+          status?: string;
+          paperSizes?: Array<{ name: string; widthMm: number; heightMm: number; category?: string }>;
+        }>;
+        errorMessage?: string;
+      }>('print_engine_call', {
+        method: 'printer.discover',
+        params: {},
+      });
 
-        if (Array.isArray(nativePrinters) && nativePrinters.length > 0) {
-          return nativePrinters.map((p) => ({
-            name: p.name,
-            driverName: p.driverName,
-            isDefault: p.isDefault,
-            isNetwork: p.isNetwork,
-            portName: p.portName,
-            serverName: p.serverName,
-            status: (p.status as DiscoveredPrinter['status']) || 'Ready',
-          }));
-        }
-      } catch (nativeErr) {
-        console.warn('Native get_system_printers failed:', nativeErr);
+      if (sidecarRes?.isSuccess === false) {
+        throw new Error(sidecarRes.errorMessage || 'Printer discovery failed in ANLAbel.PrintEngine.');
       }
+
+      return (sidecarRes?.printers || []).map((p) => ({
+        name: p.name,
+        driverName: p.driverName || 'Windows Generic Spooler',
+        isDefault: p.isDefault,
+        isNetwork: p.isNetwork ?? false,
+        status: (p.status as DiscoveredPrinter['status']) || 'Ready',
+        portName: p.portName || 'winspool',
+        paperSizes: p.paperSizes,
+      }));
     }
 
-    // In-browser demo mode fallback
+    // In-browser demo mode fallback (never reachable in Tauri desktop)
     return MOCK_BROWSER_PRINTERS;
   }
 
@@ -171,7 +191,7 @@ export class PrintService {
   ): Promise<PrintPreflightResult> {
     const effectiveRows = rows && rows.length > 0 ? rows : [null];
 
-    // 1. In Tauri environment, attempt delegation to C# PrintPreflightValidator
+    // 1. In Tauri environment, fail-closed delegation to C# PrintPreflightValidator
     if (isTauriEnvironment()) {
       try {
         const preflight = await invoke<{
@@ -191,28 +211,39 @@ export class PrintService {
           },
         });
 
-        if (preflight) {
-          const mappedIssues: PrintPreflightIssue[] = (preflight.issues || []).map((issue) => ({
-            rowNumber: issue.rowNumber,
-            objectName: issue.objectName,
-            objectType: issue.objectType,
-            message: issue.message,
-            severity: issue.message.toLowerCase().includes('warning') ? 'Warning' : 'Error',
-            isBlocking: !issue.message.toLowerCase().includes('warning'),
-          }));
+        const mappedIssues: PrintPreflightIssue[] = (preflight?.issues || []).map((issue) => ({
+          rowNumber: issue.rowNumber,
+          objectName: issue.objectName,
+          objectType: issue.objectType,
+          message: issue.message,
+          severity: issue.message.toLowerCase().includes('warning') ? 'Warning' : 'Error',
+          isBlocking: !issue.message.toLowerCase().includes('warning'),
+        }));
 
-          return {
-            isSuccess: mappedIssues.filter((i) => i.isBlocking).length === 0,
-            issues: mappedIssues,
-            validatedRowCount: effectiveRows.length,
-          };
-        }
+        return {
+          isSuccess: Boolean(preflight?.isSuccess) && mappedIssues.filter((i) => i.isBlocking).length === 0,
+          issues: mappedIssues,
+          validatedRowCount: effectiveRows.length,
+        };
       } catch (err) {
-        // Fallback to client validator
+        return {
+          isSuccess: false,
+          issues: [
+            {
+              rowNumber: 0,
+              objectName: 'ANLAbel.PrintEngine',
+              objectType: 'System',
+              message: `Sidecar preflight failed: ${String(err)}`,
+              severity: 'Error',
+              isBlocking: true,
+            },
+          ],
+          validatedRowCount: effectiveRows.length,
+        };
       }
     }
 
-    // 2. Client-side Preflight Validation Engine
+    // 2. Client-side Preflight Validation Engine (browser dev preview only)
     return this.runClientPreflight(template, effectiveRows);
   }
 
@@ -354,8 +385,8 @@ export class PrintService {
 
     let executionResult: PrintExecutionResult;
 
-    // Step 2: Desktop Mode Dispatch (Tauri IPC -> C# PrintEngine or WinSpool)
-    if (isTauriEnvironment() && request.mode !== 'browser') {
+    // Step 2: Desktop Mode Dispatch (Tauri IPC -> C# PrintEngine, strictly fail-closed)
+    if (isTauriEnvironment()) {
       try {
         const sidecarRes = await invoke<{
           outcome: string;
@@ -382,7 +413,7 @@ export class PrintService {
         });
 
         const spoolJobId = sidecarRes.spoolJobId ?? null;
-        const initialOutcome = (sidecarRes.outcome as PrintExecutionResult['outcome']) || 'SpoolAccepted';
+        const initialOutcome = (sidecarRes.outcome as PrintExecutionResult['outcome']) || 'Failed';
 
         // Monitor Spooler Queue Status if a positive job ID exists
         if (spoolJobId && spoolJobId > 0) {
@@ -425,17 +456,35 @@ export class PrintService {
           };
         }
       } catch (err: unknown) {
-        // If sidecar is unavailable, fallback to browser simulation
-        executionResult = await this.simulateBrowserPrint(request, totalCount, startTime, onProgress);
+        // Fail closed: never simulate print success in desktop mode
+        executionResult = {
+          outcome: 'Failed',
+          printerName: request.printerName,
+          description: request.description || `${request.template.name || 'ANLAbel'} batch (${totalCount} labels)`,
+          labelCount: totalCount,
+          spoolJobId: null,
+          errorMessage: `Print engine dispatch failed: ${String(err)}`,
+          durationMs: Math.round(performance.now() - startTime),
+          timestamp: new Date().toISOString(),
+        };
       }
     } else {
-      // Step 3: Browser Demo Simulation Mode
+      // Step 3: Browser Demo Simulation Mode (only when !isTauriEnvironment())
       executionResult = await this.simulateBrowserPrint(request, totalCount, startTime, onProgress);
     }
 
-    // Step 4: Auto-log to Audit History Store (unless explicitly skipped, e.g. during reprintJob)
+    // Step 4: Auto-log to Audit History Store (on desktop, sidecar print.dispatch persists durably;
+    // refresh store from sidecar on desktop, or log locally in browser mode)
     if (!request.skipAuditLogging) {
-      await this.logToAuditHistory(request, executionResult);
+      if (isTauriEnvironment()) {
+        try {
+          await useHistoryStore.getState().initHistory();
+        } catch {
+          // Best-effort refresh
+        }
+      } else {
+        await this.logToAuditHistory(request, executionResult);
+      }
     }
 
     return executionResult;
@@ -602,6 +651,9 @@ export class PrintService {
     template: LabelTemplate,
     renderedPagesDataUrls: string[]
   ): Promise<void> {
+    if (isTauriEnvironment()) {
+      throw new Error('Browser print dialog is disabled in desktop mode. Use ANLAbel.PrintEngine dispatch.');
+    }
     if (typeof document === 'undefined') return;
 
     const iframe = document.createElement('iframe');

@@ -14,17 +14,14 @@ export function isTauriEnvironment(): boolean {
 }
 
 export async function openTemplateFileDialog(): Promise<LblzLoadResult | null> {
-  // Tier 1: Tauri Native IPC
+  // Tier 1: Tauri Native IPC (fail-closed on desktop; never fall back to browser pickers)
   if (isTauriEnvironment()) {
-    try {
-      const res = await invoke<{ bytes: number[]; path: string }>('open_template_file_dialog');
-      if (res && res.bytes) {
-        const uint8 = new Uint8Array(res.bytes);
-        return await unpackLblzBlob(uint8);
-      }
-    } catch (err) {
-      console.warn('Tauri open_template_file_dialog failed, falling back:', err);
+    const res = await invoke<{ bytes: number[]; path: string } | null>('open_template_file_dialog');
+    if (!res || !res.bytes) {
+      return null;
     }
+    const uint8 = new Uint8Array(res.bytes);
+    return await unpackLblzBlob(uint8);
   }
 
   // Tier 2: Chromium File System Access API
@@ -89,19 +86,15 @@ export async function saveTemplateFileDialog(
   const fileName = `${cleanName}.lblz`;
   const blob = await packToLblzBlob(template, thumbnailBlob);
 
-  // Tier 1: Tauri Native IPC
+  // Tier 1: Tauri Native IPC (fail-closed on desktop; never fall back to browser download)
   if (isTauriEnvironment()) {
-    try {
-      const buffer = await blob.arrayBuffer();
-      const bytes = Array.from(new Uint8Array(buffer));
-      const savedPath = await invoke<string>('save_template_file_dialog', {
-        suggestedName: fileName,
-        payload: bytes,
-      });
-      return savedPath;
-    } catch (err) {
-      console.warn('Tauri save_template_file_dialog failed, falling back:', err);
-    }
+    const buffer = await blob.arrayBuffer();
+    const bytes = Array.from(new Uint8Array(buffer));
+    const savedPath = await invoke<string | null>('save_template_file_dialog', {
+      suggestedName: fileName,
+      payload: bytes,
+    });
+    return savedPath ?? null;
   }
 
   // Tier 2: Chromium File System Access API
@@ -139,4 +132,16 @@ export async function saveTemplateFileDialog(
   }, 500);
 
   return fileName;
+}
+
+/**
+ * Opens a native picker for CSV/Excel data files on desktop and returns the file path
+ * so the C# ANLAbel.PrintEngine sidecar can stream and watch it.
+ */
+export async function openDataFileDialog(): Promise<string | null> {
+  if (!isTauriEnvironment()) {
+    return null;
+  }
+  const path = await invoke<string | null>('open_data_file_dialog');
+  return path ?? null;
 }

@@ -1,7 +1,7 @@
 {
   "$schema": "https://schema.tauri.app/config/2",
   "productName": "ANLAbel",
-  "version": "0.1.0",
+  "version": "2.0.0",
   "identifier": "com.anlabel.desktop",
   "build": {
     "beforeDevCommand": "npm run dev",
@@ -23,13 +23,55 @@
       }
     ],
     "security": {
-      "csp": null
+      "csp": "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self' ipc: http://ipc.localhost"
     }
   },
   "bundle": {
     "active": true,
+    "targets": ["nsis", "msi"],
+    "publisher": "ANLAbel",
+    "copyright": "Copyright (c) 2026 ANLAbel",
+    "licenseFile": "../LICENSE",
+    "category": "Utility",
+    "shortDescription": "Visual label designer and high-speed batch printing for Windows thermal printers",
+    "longDescription": "ANLAbel 2.0 is a desktop label designer and batch printing application powered by the ANLAbel.PrintEngine C# print pipeline over native Windows print queues.",
     "icon": [
-      "icons/icon.ico"
-    ]
+      "icons/32x32.png",
+      "icons/128x128.png",
+      "icons/128x128@2x.png",
+      "icons/icon.ico",
+      "icons/icon.png"
+    ],
+    "externalBin": [
+      "binaries/ANLAbel.PrintEngine"
+    ],
+    "fileAssociations": [
+      {
+        "ext": ["lblz"],
+        "name": "ANLAbel Template",
+        "description": "ANLAbel Label Template Archive",
+        "role": "Editor"
+      },
+      {
+        "ext": ["anlabel"],
+        "name": "ANLAbel Legacy Template",
+        "description": "ANLAbel Legacy Label Template",
+        "role": "Editor"
+      }
+    ],
+    "windows": {
+      "webviewInstallMode": {
+        "type": "downloadBootstrapper",
+        "silent": true
+      },
+      "nsis": {
+        "installMode": "currentUser",
+        "languages": ["English"],
+        "displayLanguageSelector": false
+      },
+      "wix": {
+        "language": "en-US"
+      }
+    }
   }
 }
